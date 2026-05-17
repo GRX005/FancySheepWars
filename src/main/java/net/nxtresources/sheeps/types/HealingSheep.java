@@ -59,7 +59,6 @@ public class HealingSheep extends FancySheep {
     public void removeSh() {
         sheep.remove();
     }
-//TODO SEE ABOUT ASYNC
     @Override
     public void explode() {
         Bukkit.getScheduler().runTaskTimer(Main.getInstance(), expl ->{
