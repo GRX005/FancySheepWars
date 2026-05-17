@@ -64,7 +64,11 @@ public abstract class FancySheep {
 
             Bukkit.getScheduler().runTaskTimer(Main.getInstance(), task -> {
                 //int t = timer.getAndIncrement();
-                if (!sh.isValid() || ++t[0] > 80) {
+                if (!sh.isValid()) {
+                    task.cancel();
+                    return;
+                }
+                if (++t[0] > 80) {
                     task.cancel();
                     removeSh();
                     return;
