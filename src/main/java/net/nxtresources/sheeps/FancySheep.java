@@ -31,7 +31,7 @@ public abstract class FancySheep {
     public Player owner;
     public Sheep sheep;
 
-    public FancySheep(SheepType type, Player owner){
+    public FancySheep(SheepType type, Player owner) {
         this.type = type;
         this.owner=owner;
     }
@@ -43,7 +43,7 @@ public abstract class FancySheep {
         };
     }
 
-//TODO Read papper particle docs, use ParticleBuilder for explosion and other effects
+//TODO Read papper particle docs, use ParticleBuilder for explosion and other effects : K
 
     public void shoot(boolean gravity) {
         var loc = owner.getLocation().add(0, 1.8, 0);
@@ -80,7 +80,7 @@ public abstract class FancySheep {
                 trail(shLoc, shLoc.getWorld(), sheep.getVelocity());
                 tick(t[0], shLoc);
 
-                if(nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()){
+                if(nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()) {
                     task.cancel();
                     sh.setVelocity(new Vector());
                     explode();

@@ -11,15 +11,15 @@ public enum SetupStep {
 
     final String nextName;
 
-    SetupStep(String nextName){
+    SetupStep(String nextName) {
         this.nextName = nextName;
     }
 
-    public String getStepName(){
+    public String getStepName() {
         return nextName;
     }
 
-    public SetupStep next(){
+    public SetupStep next() {
         var ord = ordinal();
         return ord + 1 < values().length ? values()[ord + 1] : null;
     }

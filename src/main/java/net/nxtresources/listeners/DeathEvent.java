@@ -10,16 +10,15 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 public class DeathEvent implements Listener {
 
     @EventHandler
-    public void onDeath(PlayerDeathEvent event){
+    public void onDeath(PlayerDeathEvent event) {
         Player vic = event.getEntity();
         Player killer =vic.getKiller();
         DataMgr.get(vic);
         DataMgr.addDeath(vic);
         if(!ArenaMgr.isInArena(vic))
             return;
-        if(killer!=null && killer!= vic)
+        if(killer != null && killer != vic)
             DataMgr.addKill(killer);
-
     }
 
 //    @EventHandler

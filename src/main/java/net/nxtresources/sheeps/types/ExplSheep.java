@@ -16,7 +16,7 @@ public class ExplSheep extends FancySheep {
     }
 
     @Override
-    public void give(){
+    public void give() {
         owner.getInventory().addItem(explSheep);
     }
 
@@ -61,15 +61,15 @@ public class ExplSheep extends FancySheep {
     }
 
     @Override
-    public void tick(int tick, Location location){
+    public void tick(int tick, Location location) {
         final DyeColor dc = sheep.getColor();
-        if (tick>=30&&tick<50) {
+        if (tick >= 30 && tick < 50) {
             if (tick % 10 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
         }
-        else if (tick>=50&&tick<70) {
+        else if (tick >= 50 && tick < 70) {
             if (tick % 5 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
         }
-        else if (tick>=70) {
+        else if (tick >= 70) {
             if (tick % 2 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
         }
     }
@@ -135,7 +135,6 @@ public class ExplSheep extends FancySheep {
                 .count(20)
                 .extra(0.2)
                 .spawn();
-
 
         // Sound to match
         world.playSound(shLoc, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.9f);

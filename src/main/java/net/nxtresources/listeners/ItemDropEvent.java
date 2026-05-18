@@ -11,7 +11,7 @@ import org.bukkit.persistence.PersistentDataType;
 public class ItemDropEvent implements Listener {
 
     @EventHandler
-    public void onDrop(PlayerDropItemEvent event){
+    public void onDrop(PlayerDropItemEvent event) {
         ItemStack dropped = event.getItemDrop().getItemStack();
         ItemMeta meta = dropped.getItemMeta();
         if (meta.getPersistentDataContainer().has(Main.itemData, PersistentDataType.STRING)) event.setCancelled(true);

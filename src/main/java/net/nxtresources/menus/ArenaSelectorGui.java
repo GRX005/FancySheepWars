@@ -49,7 +49,7 @@ public class ArenaSelectorGui implements Listener {
                     .build();
             inv.addItem(arena);
         }
-        if(isInventoryEmpty(inv)){
+        if(isInventoryEmpty(inv)) {
             player.sendMessage(Main.color(MsgCache.get("Arena.NoCreatedArena")));
             return;
         }
@@ -72,7 +72,7 @@ public class ArenaSelectorGui implements Listener {
         ItemMeta meta = clicked.getItemMeta();
         NamespacedKey namespacedKey = new NamespacedKey(Main.getInstance(), "arena_name");
         String name = meta.getPersistentDataContainer().get(namespacedKey, PersistentDataType.STRING);
-        if(name ==null){
+        if(name == null) {
             player.sendMessage("§cFailed to join arena! Err: a.name=null");
             player.closeInventory();
             return;
@@ -83,13 +83,11 @@ public class ArenaSelectorGui implements Listener {
                 player.getInventory().clear();
                 player.getInventory().setItem(8, leaveArena);
             }
-
             case 1-> player.sendMessage(Main.color(MsgCache.get("Arena.NoSuchArena")));
             case 2-> player.sendMessage(Main.color(MsgCache.get("Arena.AlreadyInArena")));
             case 3-> player.sendMessage(Main.color(MsgCache.get("Arena.ArenaIsFull")));
             case 4-> player.sendMessage(Main.color(MsgCache.get("Arena.ArenaStarted")));
             case 5-> player.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
-            default -> player.sendMessage("random hiba");
         }
         player.closeInventory();
     }

@@ -18,12 +18,12 @@ public abstract class BaseBoard {
     public BaseBoard() {
         this.sbm = Bukkit.getScoreboardManager();
         this.sb = sbm.getNewScoreboard();
-        this.obj = sb.registerNewObjective("fsw_" + UUID.randomUUID().toString().substring(0,6), Criteria.DUMMY, Component.text("Fancy SheepWars"));
+        this.obj = sb.registerNewObjective("fsw_" + UUID.randomUUID().toString().substring(0, 6), Criteria.DUMMY, Component.text("Fancy SheepWars"));
         this.obj.setDisplaySlot(DisplaySlot.SIDEBAR);
     }
 
     public synchronized void line(int score, String prefix, String suffix) {
-        var line="line"+score;
+        var line = "line" + score;
         var entry = ENTRIES[score];
 
         Team team = sb.getTeam(line);
@@ -36,7 +36,7 @@ public abstract class BaseBoard {
         obj.getScore(entry).setScore(score);
     }
 
-    public void title(Component content){
+    public void title(Component content) {
         obj.displayName(content);
     }
 
@@ -44,8 +44,8 @@ public abstract class BaseBoard {
         this.player = player;
         task=Bukkit.getScheduler().runTask(Main.getInstance(), () -> player.setScoreboard(this.sb));
     }*/
-    public void set(Player player){
-        if(player==null || !player.isOnline()) return;
+    public void set(Player player) {
+        if(player == null || !player.isOnline()) return;
         this.player = player;
         player.setScoreboard(this.sb);
     }

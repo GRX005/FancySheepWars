@@ -32,7 +32,7 @@ public class JoinAndQuitEvent implements Listener {
         FancySheep explosive = FancySheep.create(SheepType.EXPLOSIVE, player);
         explosive.give();
 
-        if(LobbyMgr.getLobbyLocation() ==null){
+        if(LobbyMgr.getLobbyLocation() == null) {
             player.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
             return;
         }
@@ -40,7 +40,7 @@ public class JoinAndQuitEvent implements Listener {
     }
 
     @EventHandler
-    public void onQuit(PlayerQuitEvent event){
+    public void onQuit(PlayerQuitEvent event) {
         DataMgr.save();
     }
 }

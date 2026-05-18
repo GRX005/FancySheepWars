@@ -21,12 +21,12 @@ public final class Main extends JavaPlugin {
     public static SetupMgr setupManager;
     private ConfigMgr configMgr;
 
-    public static final Gson gson =new Gson();
+    public static final Gson gson = new Gson();
     public static NamespacedKey shKey, sheepKickupKey, itemData;
 
     @Override
     public void onEnable() {
-        plugin =this;
+        plugin = this;
         shKey = new NamespacedKey(plugin, "SheepData");
         sheepKickupKey = new NamespacedKey(plugin, "PickupSheepData");
         itemData = new NamespacedKey(plugin, "ItemData");
@@ -86,7 +86,7 @@ public final class Main extends JavaPlugin {
         return LegacyComponentSerializer.legacyAmpersand().deserialize(str);
     }
 
-    public static SetupMgr getSetupMgr(){
+    public static SetupMgr getSetupMgr() {
         return setupManager;
     }
 }

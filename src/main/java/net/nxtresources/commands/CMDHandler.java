@@ -23,8 +23,8 @@ public class CMDHandler implements CommandExecutor {
             return false;
         }
 
-        if(args.length == 0){
-            if(!(player.hasPermission("fancysheepwars.admin"))){
+        if(args.length == 0) {
+            if(!(player.hasPermission("fancysheepwars.admin"))) {
                 List<String> playerHelp = MsgCache.getList("Help.Player");
                 for(String line : playerHelp) player.sendMessage(Main.color(line));
             } else {
@@ -34,17 +34,17 @@ public class CMDHandler implements CommandExecutor {
             return false;
         }
         switch (args[0].toLowerCase()) {
-            case "c","create" ->{
-                if(!player.hasPermission("fancysheepwars.create") && !player.hasPermission("fancysheepwars.admin")){
+            case "c", "create" -> {
+                if(!player.hasPermission("fancysheepwars.create") && !player.hasPermission("fancysheepwars.admin")) {
                     sender.sendMessage(Main.color(MsgCache.get("No-Permission").replace("%prefix%", prefix)));
                     return true;
                 }
 
-                if(args.length< 3){
+                if(args.length < 3) {
                     sender.sendMessage(Main.color(MsgCache.get("Usage").replace("%usage%", "/sheepwars create <ArenaName> <size(Pairs only)>")));
                     return false;
                 }
-                String name =args[1];
+                var name = args[1];
                 int size;
                 try {
                     size = Integer.parseInt(args[2]);
@@ -52,11 +52,11 @@ public class CMDHandler implements CommandExecutor {
                     sender.sendMessage(Main.color(MsgCache.get("Arena.NumberOnly")));
                     return false;
                 }
-                if(size%2!=0) {
+                if(size % 2 != 0) {
                     sender.sendMessage(Main.color(MsgCache.get("Arena.PairsOnly")));
                     return false;
                 }
-                if(size<1) {
+                if(size < 1) {
                     sender.sendMessage(Main.color(MsgCache.get("Arena.CanPositive")));
                     return false;
                 }
@@ -66,10 +66,9 @@ public class CMDHandler implements CommandExecutor {
                         return false;
                     }
                 }
-                if(SetupMgr.isInSetup(player)){
+                if(SetupMgr.isInSetup(player)) {
                     sender.sendMessage(Main.color(MsgCache.get("Arena.Setup.AlreadyInProgress")));
                     return false;
-
                 }
                 SetupMgr setup = new SetupMgr();
                 switch (setup.start(player, name, size, true)) {
@@ -78,68 +77,67 @@ public class CMDHandler implements CommandExecutor {
                 }
                 return false;
             }
-            case "d","delete" ->{
-                if(!player.hasPermission("fancysheepwars.delete") && !player.hasPermission("fancysheepwars.admin")){
+            case "d", "delete" -> {
+                if(!player.hasPermission("fancysheepwars.delete") && !player.hasPermission("fancysheepwars.admin")) {
                     sender.sendMessage(Main.color(MsgCache.get("No-Permission").replace("%prefix%", prefix)));
                     return true;
                 }
-                if(args.length< 2){
+                if(args.length < 2) {
                     sender.sendMessage(Main.color(MsgCache.get("Usage").replace("%usage%", "/sheepwars delete <ArenaName>")));
                     return false;
                 }
-                String name =args[1];
+                var name = args[1];
                 switch (ArenaMgr.del(name)) {
-                    case 0-> {
+                    case 0 -> {
                         sender.sendMessage(Main.color(MsgCache.get("Arena.Delete").replace("%arena_name%", name)));
                         return true;
                     }
-                    case 1-> sender.sendMessage(Main.color(MsgCache.get("Arena.NoSuchArena")));
-                    case 2-> sender.sendMessage(Main.color(MsgCache.get("Arena.PlayersInside")));
+                    case 1 -> sender.sendMessage(Main.color(MsgCache.get("Arena.NoSuchArena")));
+                    case 2 -> sender.sendMessage(Main.color(MsgCache.get("Arena.PlayersInside")));
                 }
                 return false;
             }
-            case "l","list" -> {
-                if(!player.hasPermission("fancysheepwars.list") && !player.hasPermission("fancysheepwars.admin")){
+            case "l", "list" -> {
+                if(!player.hasPermission("fancysheepwars.list") && !player.hasPermission("fancysheepwars.admin")) {
                     sender.sendMessage(Main.color(MsgCache.get("No-Permission").replace("%prefix%", prefix)));
                     return true;
                 }
-                if(ArenaMgr.arenas.isEmpty()){
+                if(ArenaMgr.arenas.isEmpty()) {
                     player.sendMessage(Main.color(MsgCache.get("Arena.NoCreatedArena")));
                     return true;
                 }
                 sender.sendMessage(Main.color(MsgCache.get("Arena.Arenas")));
-                ArenaMgr.arenas.forEach(a->{
-                    sender.sendMessage("§6Arena name: §e"+a.name+"§6, Size: §e"+ a.size+"§6, LobbyPlayers: §e"+a.lobbyPlayers +"§6, Status: §e"+ a.stat+"§6 Prog: "+a.prog +"§6 Teams: " );
-                    a.teams.forEach(t->{
-                        sender.sendMessage("§a"+t.type+": ");
-                        t.tPlayers.forEach(p->sender.sendMessage("§9"+p.toString()));
+                ArenaMgr.arenas.forEach(a -> {
+                    sender.sendMessage("§6Arena name: §e" + a.name + "§6, Size: §e" + a.size + "§6, LobbyPlayers: §e" + a.lobbyPlayers + "§6, Status: §e" + a.stat + "§6 Prog: " + a.prog + "§6 Teams: " );
+                    a.teams.forEach(t -> {
+                        sender.sendMessage("§a" + t.type + ": ");
+                        t.tPlayers.forEach(p -> sender.sendMessage("§9" + p.toString()));
                     });
                 });
                 return true;
             }
 
-            case "join","j" -> {
-                if(args.length <2){
+            case "join", "j" -> {
+                if(args.length < 2 ) {
                     sender.sendMessage(Main.color(MsgCache.get("Usage").replace("%usage%","/sheepwars join <ArenaName>")));
                     return false;
                 }
-                String name = args[1];
-
+                var name = args[1];
                 switch (ArenaMgr.join(name,player)) {
-                    case 0-> {
+                    case 0 -> {
                         sender.sendMessage(Main.color(MsgCache.get("Arena.Join").replace("%arena_name%", name)));
                         return true;
                     }
-                    case 1-> sender.sendMessage(Main.color(MsgCache.get("Arena.NoSuchArena")));
-                    case 2-> sender.sendMessage(Main.color(MsgCache.get("Arena.AlreadyInArena")));
-                    case 3-> sender.sendMessage(Main.color(MsgCache.get("Arena.ArenaIsFull")));
-                    case 4-> sender.sendMessage(Main.color(MsgCache.get("Arena.ArenaStarted")));
-                    case 5-> player.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
+                    case 1 -> sender.sendMessage(Main.color(MsgCache.get("Arena.NoSuchArena")));
+                    case 2 -> sender.sendMessage(Main.color(MsgCache.get("Arena.AlreadyInArena")));
+                    case 3 -> sender.sendMessage(Main.color(MsgCache.get("Arena.ArenaIsFull")));
+                    case 4 -> sender.sendMessage(Main.color(MsgCache.get("Arena.ArenaStarted")));
+                    case 5 -> player.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
                 }
                 return false;
 
             }
-            case "leave","le" -> {
+            case "leave", "le" -> {
                 if(!ArenaMgr.isInArena(player)) {
                     sender.sendMessage(Main.color(MsgCache.get("Arena.NotInAnArena")));
                     return false;
@@ -147,7 +145,6 @@ public class CMDHandler implements CommandExecutor {
                 ArenaMgr.leave(player);
                 sender.sendMessage(Main.color(MsgCache.get("Arena.Leave")));
                 return true;
-
             }
 
             case "setlobby" -> {
@@ -156,7 +153,7 @@ public class CMDHandler implements CommandExecutor {
                 return true;
             }
             case "lobby" -> {
-                if(LobbyMgr.getLobbyLocation() ==null){
+                if(LobbyMgr.getLobbyLocation() == null) {
                     player.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
                     return true;
                 }
@@ -164,8 +161,8 @@ public class CMDHandler implements CommandExecutor {
                 sender.sendMessage(Main.color(MsgCache.get("GetMainLobby")));
                 return true;
             }
-            case "rl","reload" -> {
-                if(!player.hasPermission("fancysheepwars.reload") && !player.hasPermission("fancysheepwars.admin")){
+            case "rl", "reload" -> {
+                if(!player.hasPermission("fancysheepwars.reload") && !player.hasPermission("fancysheepwars.admin")) {
                     sender.sendMessage(Main.color(MsgCache.get("No-Permission").replace("%prefix%", prefix)));
                     return true;
                 }
@@ -179,7 +176,6 @@ public class CMDHandler implements CommandExecutor {
                     return true;
                 }
             }
-
             default -> sender.sendMessage(Main.color(MsgCache.get("Invalid-argument")));
         }
         return false;

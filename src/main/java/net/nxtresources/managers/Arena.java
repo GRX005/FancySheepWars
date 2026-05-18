@@ -20,7 +20,7 @@ import java.util.*;
 import static net.nxtresources.enums.TeamType.BLUE;
 import static net.nxtresources.enums.TeamType.RED;
 
-public class Arena{
+public class Arena {
 
     public transient Set<Player> lobbyPlayers = new HashSet<>();
     public transient Set<Team> teams = new HashSet<>();
@@ -32,16 +32,14 @@ public class Arena{
     public transient volatile long prog = 0;
     private BukkitTask dTask;
 
-    public String name;
+    public String name, waitingLobbyLocation, wName /*Needs to be str, as gson can't save World.*/;
     public int size;
     public transient ArenaStatus stat;
-    public String waitingLobbyLocation;
     public BlockVector pos1, pos2, waitingPos1, waitingPos2;
-    public String wName; //Needs to be str, as gson can't save World.
     public int toPr = -1;
 
     public Arena(String name, int size) {
-        if(size %2!=0)
+        if(size % 2 != 0)
             throw new RuntimeException("Arena size can't be uneven.");
         this.name = name;
         this.size = size;
@@ -52,12 +50,12 @@ public class Arena{
         stat = ArenaStatus.STARTING;
         toPr = 5;
 
-        Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(),t->{
+        Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(),t-> {
             toPr--;
             for (Player p : lobbyPlayers)
                 p.sendMessage("Az arena indul ennyi mulva: "+toPr);
 
-            if(toPr==0) {//Itt indul az arena.
+            if(toPr == 0) {//Itt indul az arena.
                 stat = ArenaStatus.STARTED;
                 Bukkit.getScheduler().runTask(Main.getInstance(), Arena.this::start);
                 t.cancel();
@@ -67,7 +65,7 @@ public class Arena{
 
     @SuppressWarnings("NonAtomicOperationOnVolatileField")
     private void arenaTask() {
-        Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), t->{
+        Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), t-> {
             prog++;
             if (prog== 3600L || !sufficientPlayers()) {
                 Bukkit.getScheduler().runTask(Main.getInstance(), Arena.this::end);
@@ -92,7 +90,7 @@ public class Arena{
                     SheepMgr.spawnSheep(redLoc, redSheep);
                     SheepMgr.spawnSheep(blueLoc, blueSheep);
                 }
-                if(stat==ArenaStatus.WAITING)
+                if(stat == ArenaStatus.WAITING)
                     this.cancel();
             }
         };
@@ -101,7 +99,7 @@ public class Arena{
     public TeamType getTeam(Player pl) {
         for(Team t : teams) {
             for(Player p : t.tPlayers) {
-                if(p==pl)
+                if(p == pl)
                     return t.type;
             }
         }
@@ -139,7 +137,7 @@ public class Arena{
 
             WorldMgr.getInst().rmLobby(Bukkit.getWorld(wName),waitingPos1,waitingPos2);
             lobbyPlayers.clear();
-            dTask=dropTask().runTaskTimer(Main.getInstance(), 20L, 200L);
+            dTask = dropTask().runTaskTimer(Main.getInstance(), 20L, 200L);
             arenaTask();
         } catch (Exception e) {
             Bukkit.broadcast(Component.text("Hiba tortent (valszeg dög levente hibajabol)"));
@@ -154,14 +152,14 @@ public class Arena{
             LobbyMgr.tpMainLobby(p);
         }));
         teams.clear();
-        prog=0;
+        prog = 0;
         //Prog ==0 and status != waiting -> Arena is restoring.
         var wrld = Objects.requireNonNull(Bukkit.getWorld(wName));
         WorldMgr.getInst().toWrld(wrld,name);
-        stat=ArenaStatus.WAITING;
-        if(dTask!=null) {
+        stat = ArenaStatus.WAITING;
+        if(dTask != null) {
             dTask.cancel();
-            dTask=null;
+            dTask = null;
         }
         SheepMgr.rmSheeps(wrld);
     }
@@ -207,7 +205,7 @@ public class Arena{
      *FOR WAITING LOBBY REGION
      * */
 
-    public void tpWaitingLobby(Player player, String name){
+    public void tpWaitingLobby(Player player, String name) {
         Arena arena = ArenaMgr.getByName(name);
         if(arena == null) return;
         Location location = arena.getWaitingLobby();

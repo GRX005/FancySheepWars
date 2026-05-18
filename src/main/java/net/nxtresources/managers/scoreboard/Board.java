@@ -15,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class Board extends BaseBoard{
+public class Board extends BaseBoard {
 
     final String configPath;
     LinkedHashMap<Integer, String> lines;
@@ -28,7 +28,7 @@ public class Board extends BaseBoard{
     }
 
     @Override
-    public void build(Player player){
+    public void build(Player player) {
         List<String> rawLines = MsgCache.getList(configPath + ".lines");
         titles = MsgCache.getList(configPath + ".title");
         lines = new LinkedHashMap<>();
@@ -58,7 +58,7 @@ public class Board extends BaseBoard{
         }
     }
 
-    public String replace(String line, Player player){
+    public String replace(String line, Player player) {
 
         line = line
                 .replace("%online_players%", String.valueOf(Bukkit.getOnlinePlayers().size()))
@@ -70,7 +70,7 @@ public class Board extends BaseBoard{
                 .filter(a -> a.lobbyPlayers.contains(player))
                 .findFirst()
                 .orElse(null);
-        if(arena!=null) {
+        if(arena != null) {
             if (arena.stat == ArenaStatus.STARTING)
                 status = MsgCache.get("Scoreboards.Waiting.placeholder") + " " + arena.toPr;
             else status = MsgCache.get("Arena.WAITING");
@@ -81,7 +81,7 @@ public class Board extends BaseBoard{
                     .replace("%players_size%", String.valueOf(arena.lobbyPlayers.size()));
         }
         var session = SetupMgr.sessions.get(player.getUniqueId());
-        if(session!=null) {
+        if(session != null) {
             Arena.Temp temp = session.temp;
 
             var mapRegion = temp.pos1 != null && temp.pos2 != null;
@@ -133,7 +133,7 @@ public class Board extends BaseBoard{
         return line;
     }
 
-    public String isDone(boolean done){
+    public String isDone(boolean done) {
         return done ? MsgCache.get("Arena.Icons.PIPE") : MsgCache.get("Arena.Icons.X");
     }
 }

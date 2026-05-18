@@ -17,7 +17,7 @@ public class ItemMgr {
     private static final List<String> msLore = MsgCache.getList("Items.MapSelector.lore");
     private static final List<String> wlLore = MsgCache.getList("Items.WaitingLobbySelector.lore");
 
-    public static void lobbyItems(Player player){
+    public static void lobbyItems(Player player) {
         ItemStack arenaselector = new ItemBuilder(Material.BOOK)
                 .setDisplayName(Main.color(MsgCache.get("Items.ArenaSelector.name")))
                 .setAmount(1)

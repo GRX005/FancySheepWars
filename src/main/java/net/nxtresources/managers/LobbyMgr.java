@@ -10,18 +10,18 @@ public class LobbyMgr {
     private static String mainLobbyLocation;
 
     //for main lobby
-    public static void setLobbyLocation(Location location){
+    public static void setLobbyLocation(Location location) {
         mainLobbyLocation = LocationMgr.set(location);
     }
 
-    public static Location getLobbyLocation(){
+    public static Location getLobbyLocation() {
         return LocationMgr.get(mainLobbyLocation);
     }
 
-    public static void setMainLobby(Player player){
+    public static void setMainLobby(Player player) {
         Location location = player.getLocation();
         ConfigMgr.lobbyConfig.set("lobby", LocationMgr.set(location));
-        try{
+        try {
             ConfigMgr.lobbyConfig.save(ConfigMgr.lobbyFile);
             setLobbyLocation(location);
         } catch (RuntimeException | IOException e) {
@@ -29,12 +29,12 @@ public class LobbyMgr {
         }
     }
 
-    public static void tpMainLobby(Player player){
+    public static void tpMainLobby(Player player) {
         Location location = getLobbyLocation();
         player.teleportAsync(location);
     }
 
-    public static void loadMainLobby(){
+    public static void loadMainLobby() {
         if(ConfigMgr.lobbyConfig.contains("lobby"))
             mainLobbyLocation = ConfigMgr.lobbyConfig.getString("lobby");
     }

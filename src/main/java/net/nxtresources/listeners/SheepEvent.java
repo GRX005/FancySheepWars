@@ -10,7 +10,7 @@ import org.bukkit.persistence.PersistentDataType;
 public class SheepEvent implements Listener {
 
     @EventHandler
-    public void onDamage(EntityDamageEvent event){
+    public void onDamage(EntityDamageEvent event) {
         if (event.getCause() != EntityDamageEvent.DamageCause.FALL) return;
         var ent = event.getEntity();
         var pdc = ent.getPersistentDataContainer();
@@ -23,6 +23,6 @@ public class SheepEvent implements Listener {
 //    public void onDamageByPlayer(EntityDamageByEntityEvent event){
 //        var pdc = event.getEntity().getPersistentDataContainer();
 //        if (!pdc.has(Main.shKey, PersistentDataType.STRING)) return;
-//        if (event.getDamager() instanceof Player) event.setCancelled(true); //TODO: team system implementation
+//        if (event.getDamager() instanceof Player) event.setCancelled(true); //TODO: team system implementation : K
 //    }
 }

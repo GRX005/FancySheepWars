@@ -7,11 +7,11 @@ public enum BoardType {
     final String value;
     final String prefix = "Scoreboards.";
 
-    BoardType(String suffix){
+    BoardType(String suffix) {
         this.value = prefix + suffix;
     }
 
-    public String get(){
+    public String get() {
         return value;
     }
 }

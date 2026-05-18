@@ -28,7 +28,7 @@ public class BoardMgr {
             for (Map.Entry<UUID, BaseBoard> entry : boards.entrySet()) {
                 if (entry.getValue().getClass().equals(type)) {
                     Player p = Bukkit.getPlayer(entry.getKey());
-                    if (p != null &&p.isOnline())
+                    if (p != null && p.isOnline())
                         entry.getValue().update(p);
                 }
             }

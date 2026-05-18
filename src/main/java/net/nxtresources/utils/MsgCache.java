@@ -8,7 +8,7 @@ public class MsgCache {
     static Map<String, String> msg;
     static Map<String, List<String>> msgList;
 
-    public static void load(){
+    public static void load() {
         msg = new HashMap<>();
         msgList = new HashMap<>();
         String prefix = Objects.requireNonNullElse(ConfigMgr.messagesConfig.getString("Prefix"), "§8[§ePrefix§8] ");
@@ -30,7 +30,7 @@ public class MsgCache {
         }
     }
 
-    public static String get(String key){
+    public static String get(String key) {
         return msg.getOrDefault(key, "ERR: Not found: " + key);
     }
 

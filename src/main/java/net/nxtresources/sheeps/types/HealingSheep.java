@@ -24,12 +24,12 @@ public class HealingSheep extends FancySheep {
     }
 
     @Override
-    public void give(){
+    public void give() {
         owner.getInventory().addItem(healingSheep);
     }
 
     @Override
-    public void trail(Location shLoc, World shWrld, Vector shVel){
+    public void trail(Location shLoc, World shWrld, Vector shVel) {
         Vector dir = shVel.clone().normalize();
         Vector back = dir.clone().multiply(-1.0).subtract(shVel);
         Location tail = shLoc.clone().add(back.getX(), 0.3 + back.getY(), back.getZ());
@@ -61,7 +61,7 @@ public class HealingSheep extends FancySheep {
     }
     @Override
     public void explode() {
-        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), expl ->{
+        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), expl -> {
             if(ticksRun>=max || sheep.isDead()) {
                 if (!sheep.isDead())
                     sheep.remove();

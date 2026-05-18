@@ -27,14 +27,16 @@ import java.util.zip.InflaterInputStream;
 public final class WorldMgr {
     private WorldMgr() {}
     private static final WorldMgr inst = new WorldMgr();
-    public static WorldMgr getInst() { return inst; }
+    public static WorldMgr getInst() {
+        return inst;
+    }
 
     private static final long MAGIC = 0x4172656E61444200L; //"ArenaDB"
     private static final byte VERSION = 1;
     private static final Path ARENA_DIR = Path.of("plugins", "FancySheepWars", "Arenas");
 
     // Packed block: x(26 bits) | y(16 bits) | z(26 bits) stored as long, plus palette id
-    private record BlockEntry(int x, int y, int z, int paletteId) {} //TODO TEST WITH CHUNK UNLOADED
+    private record BlockEntry(int x, int y, int z, int paletteId) {}
 
     // ─── SAVE ────────────────────────────────────────────────────────────
 

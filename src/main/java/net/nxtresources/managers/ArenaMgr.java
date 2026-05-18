@@ -31,18 +31,18 @@ public class ArenaMgr {
         if(ArenaMgr.isInArena(player))
             return 2;
         Arena a = getByName(arena);
-        if(a==null)
+        if(a == null)
             return 1;
-        if(a.size<a.lobbyPlayers.size())
+        if(a.size < a.lobbyPlayers.size())
             return 3;
         if(a.stat == ArenaStatus.STARTED)
             return 4;
-        if(LobbyMgr.getLobbyLocation() ==null)
+        if(LobbyMgr.getLobbyLocation() == null)
             return 5;
         a.lobbyPlayers.add(player);
         a.tpWaitingLobby(player, arena);
         BoardMgr.setBoard(player, new Board(BoardType.WAITING)); //show a waiting board
-        if(a.size==a.lobbyPlayers.size())
+        if(a.size == a.lobbyPlayers.size())
             a.countdownTask();
         return 0;
     }
@@ -61,7 +61,7 @@ public class ArenaMgr {
             for(Arena.Team t : a.teams) {
                 if(t.tPlayers.remove(p)) {
                     BoardMgr.setBoard(p, new Board(BoardType.LOBBY));
-                    if(LobbyMgr.getLobbyLocation() == null){
+                    if(LobbyMgr.getLobbyLocation() == null) {
                         p.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
                         return;
                     }
@@ -74,12 +74,12 @@ public class ArenaMgr {
     public static boolean isInArena(Player p) {
         for(Arena a : arenas) {//Check InWaitingLobby
             for(Player pla : a.lobbyPlayers) {
-                if(p==pla)
+                if(p == pla)
                     return true;
             }
-            for(Arena.Team t : a.teams) {//Check IngameArena.
+            for(Arena.Team t : a.teams) { //Check IngameArena.
                 for(Player pl : t.tPlayers) {
-                    if(pl==p)
+                    if(pl == p)
                         return true;
                 }
             }
@@ -89,14 +89,14 @@ public class ArenaMgr {
 //0=succ 1=noSuchArena 2=vannakBenneException
     public static int del(String ar) {
         var a = getByName(ar);
-        if(a!=null) {
+        if(a != null) {
             if(!a.lobbyPlayers.isEmpty() || !a.teams.isEmpty())
                 return 2;
             arenas.remove(a);
             ConfigMgr.arenaConfig.set("arenas." + ar, null);
             try {
                 ConfigMgr.arenaConfig.save(ConfigMgr.arenaFile);
-            }catch (Exception exception){
+            } catch (Exception exception) {
                 throw new RuntimeException(exception);
             }
             return 0;
@@ -110,7 +110,7 @@ public class ArenaMgr {
         ConfigMgr.arenaConfig.set("arenas." + arena.name, json);
         try {
             ConfigMgr.arenaConfig.save(ConfigMgr.arenaFile);
-        }catch (Exception exception){
+        } catch (Exception exception) {
             throw new RuntimeException(exception);
         }
     }

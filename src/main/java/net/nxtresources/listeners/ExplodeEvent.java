@@ -30,7 +30,7 @@ public class ExplodeEvent implements Listener {
 
     @EventHandler
     public void onEntityExplode(EntityExplodeEvent e) {
-//        e.blockList().forEach(Block::breakNaturally); //TODO Make only for sheep
+//        e.blockList().forEach(Block::breakNaturally);
 //        e.setCancelled(true);
         if(e.getEntityType()!= EntityType.SHEEP)
             return;

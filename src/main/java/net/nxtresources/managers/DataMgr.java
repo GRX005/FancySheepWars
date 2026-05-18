@@ -29,9 +29,9 @@ public class DataMgr {
     public static void save() {
         for (Map.Entry<UUID, Map<String, Integer>> entry : stats.entrySet())
             ConfigMgr.dataConfig.set("players." + entry.getKey().toString(), gson.toJson(entry.getValue()));
-        try{
+        try {
             ConfigMgr.dataConfig.save(ConfigMgr.dataFile);
-        }catch (RuntimeException | IOException exception){
+        } catch (RuntimeException | IOException exception) {
             throw new RuntimeException(exception);
         }
     }
@@ -58,7 +58,7 @@ public class DataMgr {
             map.put(key, 1);
         else
             map.put(key, map.get(key) + 1);
-        save(); //TODO: Potencialis teljesitmenyproblema javitasa -Levi
+        save(); //TODO: Potencialis teljesitmenyproblema javitasa -Levi : K
     }
     public static int get(Player player, String key) {
         Map<String, Integer> map = get(player);

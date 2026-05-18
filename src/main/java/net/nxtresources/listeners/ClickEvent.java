@@ -12,7 +12,7 @@ import org.bukkit.persistence.PersistentDataType;
 public class ClickEvent implements Listener {
 
     @EventHandler
-    public void onClick(InventoryClickEvent event){
+    public void onClick(InventoryClickEvent event) {
         ItemStack clicked = event.getCurrentItem();
         if(clicked == null)
             return;
@@ -20,11 +20,10 @@ public class ClickEvent implements Listener {
         if(meta == null)
             return;
         if (meta.getPersistentDataContainer().has(Main.itemData, PersistentDataType.STRING)) event.setCancelled(true);
-
     }
 
     @EventHandler
-    public void onCreativeClick(InventoryCreativeEvent event){
+    public void onCreativeClick(InventoryCreativeEvent event) {
         ItemStack clicked = event.getCurrentItem();
         if(clicked == null)
             return;
@@ -32,6 +31,5 @@ public class ClickEvent implements Listener {
         if(meta == null)
             return;
         if (meta.getPersistentDataContainer().has(Main.itemData, PersistentDataType.STRING)) event.setCancelled(true);
-
     }
 }

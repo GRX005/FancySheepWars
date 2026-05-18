@@ -23,8 +23,6 @@ public class SheepMgr {
     private static final double ROT_SPEED = Math.toRadians(5); // ~0.08727 rad/tick
     private static final double BOB_SPEED = 0.1;
     private static final double BOB_AMP = 0.2;
-    private static final double PICKUP_R = 0.7;
-    private static final double PICKUP_R_SQ = PICKUP_R * PICKUP_R;
 
     public static void spawnSheep(Location loc, SheepType type) {
         var w = loc.getWorld();
@@ -42,8 +40,7 @@ public class SheepMgr {
             s.setAgeLock(true);
             s.setColor(type.dyeColor());
             s.customName(type.displayName());
-            s.getPersistentDataContainer()
-                    .set(Main.sheepKickupKey, PersistentDataType.STRING, type.name());
+            s.getPersistentDataContainer().set(Main.sheepKickupKey, PersistentDataType.STRING, type.name());
         });
 
         final double cx = loc.getX(), cy = loc.getY() + BOB_AMP, cz = loc.getZ();
@@ -59,9 +56,7 @@ public class SheepMgr {
             double angle = (state[0] += ROT_SPEED);
             double bob = (state[1] += BOB_SPEED);
 
-            nl.set(cx + ORBIT_R * Math.cos(angle),
-                    cy + Math.sin(bob) * BOB_AMP,
-                    cz + ORBIT_R * Math.sin(angle));
+            nl.set(cx + ORBIT_R * Math.cos(angle), cy + Math.sin(bob) * BOB_AMP, cz + ORBIT_R * Math.sin(angle));
             nl.setYaw((float) Math.toDegrees(-angle + Math.PI));
             sheep.teleport(nl);
 
@@ -76,7 +71,7 @@ public class SheepMgr {
         }, 0L, 1L);
     }
 
-    public static void rmSheeps(World w){
+    public static void rmSheeps(World w) {
         for (Entity e : w.getEntitiesByClass(Sheep.class)) {
             PersistentDataContainer data = e.getPersistentDataContainer();
             if (data.has(Main.sheepKickupKey, PersistentDataType.STRING)) e.remove();

@@ -40,9 +40,9 @@ public class InteractEvent implements Listener {
         ItemMeta meta = item.getItemMeta();
 
         if (item.getType() == Material.AIR) return;
-        if(meta ==null || !meta.hasDisplayName()) return;
+        if(meta == null || !meta.hasDisplayName()) return;
 
-        if (item.getType()==PLAYER_HEAD) {//Handle sheep here
+        if (item.getType() == PLAYER_HEAD) { //Handle sheep here
             var key = item.getItemMeta().getPersistentDataContainer().get(Main.shKey, PersistentDataType.STRING);
             SheepType type = SheepType.valueOf(key);
             FancySheep sheep = FancySheep.create(type, player);
@@ -87,7 +87,7 @@ public class InteractEvent implements Listener {
                 }
             }
             case BARRIER -> {
-                if("LeaveArena".equals(pdc)){
+                if("LeaveArena".equals(pdc)) {
                     if (!ArenaMgr.isInArena(player)) {
                         player.sendMessage(Main.color(MsgCache.get("Arena.NotInAnArena")));
                         return;
@@ -98,7 +98,7 @@ public class InteractEvent implements Listener {
                     ArenaMgr.leave(player);
                     return;
                 }
-                if("LeaveSetup".equals(pdc)){
+                if("LeaveSetup".equals(pdc)) {
                     SetupMgr.finish(player, false);
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.LeaveSetup")));
                 }
@@ -109,7 +109,7 @@ public class InteractEvent implements Listener {
                     event.setCancelled(true);
                     return;
                 }
-                if(!SetupMgr.isSetupComplete(session.temp)){
+                if(!SetupMgr.isSetupComplete(session.temp)) {
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.StepsNotComplete")));
                     return;
                 }
@@ -209,7 +209,7 @@ public class InteractEvent implements Listener {
                     event.setCancelled(true);
                 }
             }
-//TODO Make based on team arena
+//TODO Make based on team arena : K
             case RED_CONCRETE -> {
                 if (Utils.clickTick(player)) {
                     event.setCancelled(true);
@@ -277,7 +277,7 @@ public class InteractEvent implements Listener {
                     var temp = session.temp;
                     Location loc = player.getLocation();
 
-                    if(session.step != SetupStep.MAP_REGION){
+                    if(session.step != SetupStep.MAP_REGION) {
                         if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             return;
@@ -294,7 +294,7 @@ public class InteractEvent implements Listener {
                     } else {
                         temp.waitingPos2 = loc;
 
-                        if(session.step != SetupStep.MAP_REGION){
+                        if(session.step != SetupStep.MAP_REGION) {
                             if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
                                 player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly")));
                                 return;

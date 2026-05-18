@@ -3,12 +3,10 @@ package net.nxtresources.managers;
 import net.nxtresources.Main;
 import net.nxtresources.enums.BoardType;
 import net.nxtresources.enums.SetupStep;
-import net.nxtresources.enums.TeamType;
 import net.nxtresources.managers.scoreboard.Board;
 import net.nxtresources.managers.scoreboard.BoardMgr;
 import net.nxtresources.utils.MsgCache;
 import net.nxtresources.utils.Utils;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
@@ -28,8 +26,7 @@ public class SetupMgr {
         public final Arena.Temp temp;
         public SetupStep step;
 
-        public SessionData(Player player, String arenaName, int arenaSize){
-
+        public SessionData(Player player, String arenaName, int arenaSize) {
             this.uuid = player.getUniqueId();
             this.arenaName = arenaName;
             this.temp = new Arena.Temp(arenaName, arenaSize);
@@ -38,7 +35,7 @@ public class SetupMgr {
 
     }
 
-    public int start(Player player, String name, int size, boolean isTemporary){
+    public int start(Player player, String name, int size, boolean isTemporary) {
         UUID uuid = player.getUniqueId();
         if(sessions.containsKey(uuid)) return 1; //is in setup
 
@@ -54,7 +51,7 @@ public class SetupMgr {
         return 0; //temp arena succ. created
     }
 
-    public static void finish(Player player, boolean success){
+    public static void finish(Player player, boolean success) {
         UUID uuid = player.getUniqueId();
         SessionData session = sessions.remove(uuid);
         Arena.Temp tempData = session.temp;
@@ -76,7 +73,7 @@ public class SetupMgr {
             ItemMgr.lobbyItems(player);
             WorldMgr.getInst().saveAsync(tempData.pos1.getWorld(),arena.name,arena.pos1,arena.pos2);
             //for draw dust removing
-        } else{
+        } else {
             player.getInventory().clear();
             ItemMgr.lobbyItems(player);
             //for draw dust removing
@@ -85,15 +82,15 @@ public class SetupMgr {
         Utils.endTasks(uuid);
     }
 
-    public void giveForNext(Player player, SetupStep step){
+    public void giveForNext(Player player, SetupStep step) {
         player.getInventory().clear();
-        switch (step){
+        switch (step) {
             case MAP_REGION -> player.getInventory().setItem(0, selectorTool);
             case LOBBY_REGION -> player.getInventory().setItem(0, waitingSelectorTool);
             case LOBBY_SPAWN -> player.getInventory().setItem(0, setwaitinglobby);
             case RED_TEAM_SPAWNS -> player.getInventory().setItem(0, red);
             case BLUE_TEAM_SPAWNS -> player.getInventory().setItem(0, blue);
-            case SHEEP_SPAWNS ->{
+            case SHEEP_SPAWNS -> {
                 player.getInventory().setItem(0, setRedSheep);
                 player.getInventory().setItem(1, setBlueSheep);
             }
@@ -102,8 +99,7 @@ public class SetupMgr {
         player.getInventory().setItem(8, leaveSetup);
     }
 
-    public void checkStep(Player player){
-
+    public void checkStep(Player player) {
         UUID uuid = player.getUniqueId();
         SessionData session = sessions.get(uuid);
         SetupStep step = session.step;
@@ -116,9 +112,11 @@ public class SetupMgr {
             case BLUE_TEAM_SPAWNS -> session.temp.blueTeamSpawns.size() >= session.temp.size / 2;
             case SHEEP_SPAWNS -> !session.temp.redSheepSpawns.isEmpty() && !session.temp.blueSheepSpawns.isEmpty();
         };
+
         if(!done)return;
         SetupStep next = step.next();
-        if(next!=null) {
+
+        if(next != null) {
             session.step = next;
             giveForNext(player, next);
             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.NextStep").replace("%step%", MsgCache.get(next.getStepName()))));
