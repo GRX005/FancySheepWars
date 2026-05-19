@@ -97,6 +97,7 @@ public abstract class FancySheep {
         sheep.setCustomNameVisible(true); //Name visible all the time, not just when entity in aim
         sheep.setColor(type.dyeColor());
         sheep.customName(type.displayName());
+        sheep.setCollidable(false);
     }
 //Like a TNT, ticking before exploding.
     public void tick(int tick, Location loc) {}
