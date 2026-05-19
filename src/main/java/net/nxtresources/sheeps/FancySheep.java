@@ -49,9 +49,14 @@ public abstract class FancySheep {
         var loc = owner.getLocation().add(0, 1.8, 0);
         var vel = loc.getDirection().multiply(speed); // Pre-calculate velocity
         loc.add(vel.clone().multiply(1.5 / speed));
-
         var wrld = loc.getWorld();
-        wrld.spawnParticle(Particle.SMOKE, loc, 3, 0.02, 0.02, 0.02, 0.005);
+
+        Particle.SMOKE.builder()
+                .location(loc)
+                .count(3)
+                .offset(0.02, 0.02, 0.02)
+                .extra(0.005)
+                .spawn();
 
         wrld.spawn(loc, Sheep.class, sh -> {
             //sh.setVelocity(dir.clone().multiply(speed)); //first kick
