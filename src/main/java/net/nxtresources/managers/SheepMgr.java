@@ -60,7 +60,7 @@ public class SheepMgr {
             nl.setYaw((float) Math.toDegrees(-angle + Math.PI));
             sheep.teleport(nl);
 
-            for (Player player : nl.getNearbyPlayers(1.0)) {
+            for (Player player : nl.getNearbyPlayers(0.5)) {
                 FancySheep fancy = FancySheep.create(type, player);
                 fancy.give();
                 sheep.getWorld().playSound(sheep.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1F, 1F);
