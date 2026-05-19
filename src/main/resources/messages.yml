@@ -188,7 +188,7 @@ Scoreboards:
   Waiting:
     placeholder: 'Starting:'
     title:
-      - '&eWaiting...'
+      - '&eWaiting for players...'
     lines:
       - ''
       - '&8» &7Arena name: &f%arena_name%'
