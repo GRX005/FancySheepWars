@@ -14,22 +14,18 @@ public class ClickEvent implements Listener {
     @EventHandler
     public void onClick(InventoryClickEvent event) {
         ItemStack clicked = event.getCurrentItem();
-        if(clicked == null)
-            return;
+        if(clicked == null) return;
         ItemMeta meta = clicked.getItemMeta();
-        if(meta == null)
-            return;
+        if(meta == null) return;
         if (meta.getPersistentDataContainer().has(Main.itemData, PersistentDataType.STRING)) event.setCancelled(true);
     }
 
     @EventHandler
     public void onCreativeClick(InventoryCreativeEvent event) {
-        ItemStack clicked = event.getCurrentItem();
-        if(clicked == null)
-            return;
+        ItemStack clicked = event.getCursor();
+        if(clicked.getType().isAir()) return;
         ItemMeta meta = clicked.getItemMeta();
-        if(meta == null)
-            return;
+        if(meta == null) return;
         if (meta.getPersistentDataContainer().has(Main.itemData, PersistentDataType.STRING)) event.setCancelled(true);
     }
 }
