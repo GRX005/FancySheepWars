@@ -7,6 +7,7 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
+
 import java.util.*;
 
 public class Utils {
@@ -19,6 +20,16 @@ public class Utils {
         var cTick = Bukkit.getCurrentTick();
         Integer last = lastTick.put(player.getUniqueId(),cTick);
         return last != null && last == cTick;
+    }
+
+    //for scoreboard
+    public static String center(String msg) {
+        if(!msg.contains("<center>"))
+            return msg;
+        var text = msg.replace("<center>", "");
+        var len = text.replaceAll("(?i)&[0-9a-fk-or]", "").length();
+        var spaces = (24 - len) / 2;
+        return " ".repeat(Math.max(0, spaces)) + text;
     }
 
     public static void drawDust(Location location1, Location location2, Color color1, Color color2, double yMin, double yMax, UUID pUUID) {

@@ -3,11 +3,13 @@ package net.nxtresources.managers.scoreboard;
 import net.nxtresources.Main;
 import net.nxtresources.enums.ArenaStatus;
 import net.nxtresources.enums.BoardType;
+import net.nxtresources.enums.TeamType;
 import net.nxtresources.managers.Arena;
 import net.nxtresources.managers.ArenaMgr;
 import net.nxtresources.managers.DataMgr;
 import net.nxtresources.managers.SetupMgr;
 import net.nxtresources.utils.MsgCache;
+import net.nxtresources.utils.Utils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -38,6 +40,7 @@ public class Board extends BaseBoard {
         set(player);
         for (Map.Entry<Integer, String> entry : lines.entrySet()) {
             String line = replace(entry.getValue(), player);
+            line = Utils.center(line); // center input text
             line(entry.getKey(), line, "");
         }
         if (titles.size() > 1) animate(player);
@@ -54,22 +57,33 @@ public class Board extends BaseBoard {
     public void update(Player player) {
         for (Map.Entry<Integer, String> entry : lines.entrySet()) {
             String line = replace(entry.getValue(), player);
+            line = Utils.center(line); // center input text
             line(entry.getKey(), line, "");
         }
     }
 
     public String replace(String line, Player player) {
-
+        /*
+        * LOBBY Board
+        * */
         line = line
                 .replace("%online_players%", String.valueOf(Bukkit.getOnlinePlayers().size()))
                 .replace("%kills%", String.valueOf(DataMgr.getKills(player)))
                 .replace("%deaths%", String.valueOf(DataMgr.getDeaths(player)))
                 .replace("%wins%", String.valueOf(DataMgr.getWins(player)));
         String status;
+
         Arena arena = ArenaMgr.arenas.stream()
                 .filter(a -> a.lobbyPlayers.contains(player))
                 .findFirst()
                 .orElse(null);
+        Arena arenaIG = ArenaMgr.arenas.stream()
+                .filter(a -> a.teams.stream().anyMatch(t -> t.tPlayers.contains(player)))
+                .findFirst()
+                .orElse(null);
+        /*
+        * WAITING Board
+        * */
         if(arena != null) {
             if (arena.stat == ArenaStatus.STARTING)
                 status = MsgCache.get("Scoreboards.Waiting.placeholder") + " " + arena.toPr;
@@ -80,6 +94,35 @@ public class Board extends BaseBoard {
                     .replace("%arena_status%", status)
                     .replace("%players_size%", String.valueOf(arena.lobbyPlayers.size()));
         }
+        /*
+         * INGAME Board
+         * */
+        if(arenaIG !=null) {
+            if(arenaIG.stat == ArenaStatus.STARTED) {
+                var blueSize = arenaIG.teams.stream()
+                        .filter(team -> team.type == TeamType.BLUE)
+                        .map(team -> team.tPlayers.size())
+                        .findFirst()
+                        .orElse(0);
+                int redSize = arenaIG.teams.stream()
+                        .filter(team -> team.type == TeamType.RED)
+                        .map(team -> team.tPlayers.size())
+                        .findFirst()
+                        .orElse(0);
+
+                line = line
+                        .replace("%arena_name%", arenaIG.name)
+                        .replace("%red_max%", String.valueOf(arenaIG.getRedTeamSpawns().size()))
+                        .replace("%blue_max%", String.valueOf(arenaIG.getBlueTeamSpawns().size()))
+                        .replace("%red_size%", String.valueOf(redSize))
+                        .replace("%blue_size%", String.valueOf(blueSize))
+                        .replace("%time%", String.valueOf(arenaIG.prog));
+            }
+        }
+
+        /*
+        * Setup Board
+        * */
         var session = SetupMgr.sessions.get(player.getUniqueId());
         if(session != null) {
             Arena.Temp temp = session.temp;
@@ -114,7 +157,7 @@ public class Board extends BaseBoard {
                     .replace("%current_red%", String.valueOf(currentRed))
                     .replace("%current_blue%", String.valueOf(currentBlue))
                     .replace("%max_size%", String.valueOf(maxSize));
-        } else{
+        } else {
             line = line
                     .replace("%map_region%", "...")
                     .replace("%lobby_region%", "...")

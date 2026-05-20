@@ -3,6 +3,7 @@ package net.nxtresources.commands;
 import net.nxtresources.Main;
 import net.nxtresources.managers.*;
 import net.nxtresources.utils.MsgCache;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,6 +12,8 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Objects;
+
+import static net.nxtresources.managers.ArenaMgr.getByName;
 
 public class CMDHandler implements CommandExecutor {
 
@@ -175,6 +178,18 @@ public class CMDHandler implements CommandExecutor {
                     sender.sendMessage(Main.color(MsgCache.get("Reloaded").replace("%ms%", String.valueOf(completed))));
                     return true;
                 }
+            }
+            case "ft" -> { //forcestart
+                if(args.length == 1) {
+                    player.sendMessage("Usage: /sw ft <a.name>");
+                    return false;
+                }
+                var name = args[1];
+                Arena a = getByName(name);
+                if(a != null)
+                    a.countdownTask();
+                sender.sendMessage("Forcestarted arena! Name: " + name);
+                return true;
             }
             default -> sender.sendMessage(Main.color(MsgCache.get("Invalid-argument")));
         }

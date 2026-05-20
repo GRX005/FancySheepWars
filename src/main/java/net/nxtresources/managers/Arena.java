@@ -150,6 +150,7 @@ public class Arena {
         teams.forEach(e-> e.tPlayers.forEach(p -> {
             ItemMgr.lobbyItems(p);
             LobbyMgr.tpMainLobby(p);
+            BoardMgr.setBoard(p, new Board(BoardType.LOBBY));
         }));
         teams.clear();
         prog = 0;
