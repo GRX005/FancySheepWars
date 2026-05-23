@@ -67,7 +67,7 @@ public class Arena {
     private void arenaTask() {
         Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), t-> {
             prog++;
-            if (prog== 3600L || !sufficientPlayers()) {
+            if (prog == 600L /* 10 min */ || !sufficientPlayers()) {
                 Bukkit.getScheduler().runTask(Main.getInstance(), Arena.this::end);
                 t.cancel();
             }
