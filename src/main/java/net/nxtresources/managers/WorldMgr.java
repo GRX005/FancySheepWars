@@ -2,10 +2,7 @@ package net.nxtresources.managers;
 
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.nxtresources.Main;
-import org.bukkit.Bukkit;
-import org.bukkit.ChunkSnapshot;
-import org.bukkit.Material;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.util.BlockVector;
 
@@ -194,6 +191,19 @@ public final class WorldMgr {
                         wrld.getBlockAt(pb.x, pb.y, pb.z).setBlockData(pb.data, false);
                     }
                     task.cancel();
+                    wrld.setGameRule(GameRules.SPAWN_MOBS, false);
+                    wrld.setGameRule(GameRules.ADVANCE_WEATHER, false);
+                    wrld.setGameRule(GameRules.ADVANCE_TIME, false);
+                    wrld.setGameRule(GameRules.SPAWN_PHANTOMS, false);
+                    wrld.setGameRule(GameRules.BLOCK_DROPS, false);
+                    wrld.setGameRule(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, false);
+                    wrld.setGameRule(GameRules.ENTITY_DROPS, false);
+                    wrld.setGameRule(GameRules.LOCATOR_BAR, false);
+                    wrld.setGameRule(GameRules.IMMEDIATE_RESPAWN, true);
+                    wrld.setGameRule(GameRules.MOB_DROPS, false);
+                    wrld.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
+                    wrld.setGameRule(GameRules.SPREAD_VINES, false);
+                    wrld.setGameRule(GameRules.NATURAL_HEALTH_REGENERATION, false);
                     Main.getInstance().getLogger().info(arName + " loaded in " + (System.currentTimeMillis() - t) + "ms");
                 }, 0L, 1L);
 
