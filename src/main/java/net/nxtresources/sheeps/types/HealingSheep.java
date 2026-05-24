@@ -125,6 +125,7 @@ public class HealingSheep extends FancySheep {
                     .offset(0.15, 0.3, 0.15)
                     .extra(0.005)
                     .spawn();
+            //TODO: Switch to regeneration effect
             for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
                 var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
                 var newHp = Math.min(player.getHealth() + 0.1, maxHp);
