@@ -23,4 +23,8 @@ public enum SetupStep {
         var ord = ordinal();
         return ord + 1 < values().length ? values()[ord + 1] : null;
     }
+    public SetupStep previous() {
+        var ord = ordinal();
+        return ord - 1 < 0 ? null : values()[ord - 1];
+    }
 }

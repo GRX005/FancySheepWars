@@ -121,6 +121,11 @@ Items:
       name: '&9&lBLUE &fTeam'
       lore:
         - '&e&nClick to set the team spawn'
+  Back:
+    name: "&cBack"
+    lore:
+      - '&e&nClick to go back to'
+      - '&e&nprevious step'
   LeaveSetup:
     name: '&cLeave setup mode'
     lore:
@@ -228,7 +233,7 @@ Scoreboards:
       - ' &9&lBLUE &7(&a%blue_size%&7/&a%blue_max%&7)'
       - ' &c&lRED &7(&a%red_size%&7/&a%red_max%&7)'
       - ''
-      - '&8» &7Next sheep: &f8s'
+      - '&8» &7Next sheep: &f%next_sheep%'
       - '&8» &7Kills: &f2'
       - ''
       - '<center>&eyourServer.com'

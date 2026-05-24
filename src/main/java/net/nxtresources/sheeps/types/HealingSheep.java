@@ -116,7 +116,7 @@ public class HealingSheep extends FancySheep {
                     .spawn();
             for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
                 var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
-                var newHp = Math.min(player.getHealth() + 0.5, maxHp);
+                var newHp = Math.min(player.getHealth() + 0.1, maxHp);
                 player.setHealth(newHp);
                 Particle.HEART.builder()
                         .location(loc)

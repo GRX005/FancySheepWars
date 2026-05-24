@@ -23,6 +23,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Map;
 
+import static net.nxtresources.managers.ItemMgr.back;
 import static net.nxtresources.managers.ItemMgr.saveAndExit;
 import static org.bukkit.Material.PLAYER_HEAD;
 
@@ -69,6 +70,10 @@ public class InteractEvent implements Listener {
                 if ("ArenaSelector".equals(pdc)) ArenaSelectorGui.open(player);
             }
             case DARK_OAK_DOOR -> {
+                if (Utils.clickTick(player)) {
+                    event.setCancelled(true);
+                    return;
+                }
                 if ("SetWaitingLobby".equals(pdc)) {
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     if(session.step != SetupStep.MAP_REGION){
@@ -187,14 +192,16 @@ public class InteractEvent implements Listener {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var temp = session.temp;
 
-                    if (temp.pos1 == null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
+                    if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
                         temp.pos1 = setLocation;
+                        Utils.cancelPointTask(player.getUniqueId(), temp.mapPointTask);
+                        temp.mapPointTask = null;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.MapRegionSelectorPOS1")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                    } else if (temp.pos1 != null && temp.pos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                    } else if (temp.pos1 != null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.pos2 = setLocation;
                         if (Utils.isRegionTooSmall(temp.pos1, temp.pos2, 10, 5, 10)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.RegionTooSmall").replace("%min%", "10x5x10")));
@@ -207,14 +214,28 @@ public class InteractEvent implements Listener {
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                        Utils.drawPoint(temp.pos1, Color.RED, Color.PURPLE, player.getUniqueId());
-                        Utils.drawDust(
+                        Utils.cancelPointTask(player.getUniqueId(), temp.mapPointTask);
+                        Utils.cancelDustTask(player.getUniqueId(), temp.mapDustTask);
+                        temp.mapPointTask = Utils.drawPoint(temp.pos1, Color.RED, Color.PURPLE, player.getUniqueId()); // ← mentés
+                        temp.mapDustTask = Utils.drawDust(                                                              // ← mentés
                                 temp.pos1, temp.pos2,
                                 Color.RED, Color.PURPLE,
                                 Math.min(temp.pos1.getY(), temp.pos2.getY()),
                                 Math.max(temp.pos1.getY(), temp.pos2.getY()), player.getUniqueId());
                     }
                     Main.getSetupMgr().checkStep(player);
+                    event.setCancelled(true);
+                }
+            }
+            case REDSTONE -> {
+                if (Utils.clickTick(player)) {
+                    event.setCancelled(true);
+                    return;
+                }
+                if ("Back".equals(pdc)) {
+                    if (event.getHand() != EquipmentSlot.HAND) return;
+                    var session = SetupMgr.sessions.get(player.getUniqueId());
+                    Main.getSetupMgr().giveForPrevious(player, session);
                     event.setCancelled(true);
                 }
             }
@@ -243,7 +264,7 @@ public class InteractEvent implements Listener {
                     Location playerLoc = player.getLocation().add(0.5, 1, 0.5);
                     session.temp.redSheepSpawns.add(playerLoc);
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.setSheepSpawn").replace("%team%", MsgCache.get("Arena.Teams.Red"))));
-                    if (!session.temp.blueSheepSpawns.isEmpty() && !session.temp.redSheepSpawns.isEmpty()) player.getInventory().setItem(7, saveAndExit);
+                    if (!session.temp.blueSheepSpawns.isEmpty() && !session.temp.redSheepSpawns.isEmpty()) player.getInventory().setItem(6, saveAndExit);
                     event.setCancelled(true);
                 }
             }
@@ -294,14 +315,16 @@ public class InteractEvent implements Listener {
                         }
                     }
 
-                    if (temp.waitingPos1 == null && temp.waitingPos2 == null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
+                    if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
                         temp.waitingPos1 = setLocation;
+                        Utils.cancelPointTask(player.getUniqueId(), temp.waitingPointTask);
+                        temp.waitingPointTask = null;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.WaitingLobbyRegionSelectorPOS1")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                    } else if (temp.waitingPos1 != null && temp.waitingPos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                    } else if (temp.waitingPos1 != null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.waitingPos2 = setLocation;
 
 
@@ -323,8 +346,10 @@ public class InteractEvent implements Listener {
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                        Utils.drawPoint(temp.waitingPos1, Color.ORANGE, Color.YELLOW, player.getUniqueId());
-                        Utils.drawDust(
+                        Utils.cancelPointTask(player.getUniqueId(), temp.waitingPointTask);
+                        Utils.cancelDustTask(player.getUniqueId(), temp.waitingDustTask);
+                        temp.waitingPointTask = Utils.drawPoint(temp.waitingPos1, Color.ORANGE, Color.YELLOW, player.getUniqueId()); // ← mentés
+                        temp.waitingDustTask = Utils.drawDust(                                                                        // ← mentés
                                 temp.waitingPos1, temp.waitingPos2,
                                 Color.ORANGE, Color.YELLOW,
                                 Math.min(temp.waitingPos1.getY(), temp.waitingPos2.getY()),
@@ -336,5 +361,6 @@ public class InteractEvent implements Listener {
             }
             default -> {}
         }
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && !player.hasPermission("fancysheepwars.place") && !item.getPersistentDataContainer().has(Main.placeableKey)) event.setCancelled(true);
     }
 }

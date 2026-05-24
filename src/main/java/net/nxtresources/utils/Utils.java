@@ -32,7 +32,7 @@ public class Utils {
         return " ".repeat(Math.max(0, spaces)) + text;
     }
 
-    public static void drawDust(Location location1, Location location2, Color color1, Color color2, double yMin, double yMax, UUID pUUID) {
+    public static BukkitTask drawDust(Location location1, Location location2, Color color1, Color color2, double yMin, double yMax, UUID pUUID) {
         final double minX = Math.min(location1.getX(), location2.getX());
         final double maxX = Math.max(location1.getX(), location2.getX());
         final double actualMinY = Math.min(yMin, yMax);
@@ -74,12 +74,27 @@ public class Utils {
         }, 0L, 10L);
 
         drawDustTasks.put(pUUID, task);
+        return task;
+    }
+    public static void cancelDustTask(UUID uuid, BukkitTask task) {
+        if (task != null) {
+            task.cancel();
+            drawDustTasks.remove(uuid, task);
+        }
     }
 
-    public static void drawPoint(Location location, Color color1, Color color2, UUID uuid) {
+    public static BukkitTask drawPoint(Location location, Color color1, Color color2, UUID uuid) {
         var dust = Particle.DUST_COLOR_TRANSITION.builder().extra(0).colorTransition(color1, color2);
         BukkitTask task = Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), () -> dust.location(location).spawn(), 0L, 5L);
         drawPointTasks.put(uuid, task);
+        return task;
+    }
+
+    public static void cancelPointTask(UUID uuid, BukkitTask task) {
+        if (task != null) {
+            task.cancel();
+            drawPointTasks.remove(uuid, task);
+        }
     }
 
     public static void endTasks(UUID pID) {

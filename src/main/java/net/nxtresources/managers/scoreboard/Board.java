@@ -104,19 +104,21 @@ public class Board extends BaseBoard {
                         .map(team -> team.tPlayers.size())
                         .findFirst()
                         .orElse(0);
-                int redSize = arenaIG.teams.stream()
+                var redSize = arenaIG.teams.stream()
                         .filter(team -> team.type == TeamType.RED)
                         .map(team -> team.tPlayers.size())
                         .findFirst()
                         .orElse(0);
-
+                var prog = String.format("%d:%02d", arenaIG.prog / 60, arenaIG.prog % 60);
+                var dTask = String.format("%d:%02d", arenaIG.dropTimer / 60, arenaIG.prog % 60);
                 line = line
                         .replace("%arena_name%", arenaIG.name)
                         .replace("%red_max%", String.valueOf(arenaIG.getRedTeamSpawns().size()))
                         .replace("%blue_max%", String.valueOf(arenaIG.getBlueTeamSpawns().size()))
                         .replace("%red_size%", String.valueOf(redSize))
                         .replace("%blue_size%", String.valueOf(blueSize))
-                        .replace("%time%", String.valueOf(arenaIG.prog));
+                        //.replace("%next_sheep%", dTask)
+                        .replace("%time%", prog);
             }
         }
 
