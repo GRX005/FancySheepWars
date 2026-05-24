@@ -44,29 +44,6 @@ public class ArenaMgr {
             return 5;
         a.lobbyPlayers.add(player);
         a.tpWaitingLobby(player, arena);
-        World w = player.getWorld();
-        List<GameRule<Boolean>> rules = List.of(
-                GameRules.SPAWN_MOBS,
-                GameRules.ADVANCE_WEATHER,
-                GameRules.ADVANCE_TIME,
-                GameRules.SPAWN_PHANTOMS,
-                GameRules.BLOCK_DROPS,
-                GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS,
-                GameRules.ENTITY_DROPS,
-                GameRules.LOCATOR_BAR,
-                GameRules.IMMEDIATE_RESPAWN,
-                GameRules.MOB_DROPS,
-                GameRules.SHOW_ADVANCEMENT_MESSAGES,
-                GameRules.SPREAD_VINES,
-                GameRules.NATURAL_HEALTH_REGENERATION
-        );
-
-        StringBuilder sb = new StringBuilder("§eGame Rules:\n");
-        for (GameRule<Boolean> rule : rules) {
-            sb.append("§7").append(rule.key().value())
-                    .append("§f: ").append(w.getGameRuleValue(rule)).append("\n");
-        }
-        player.sendMessage(sb.toString());
         BoardMgr.setBoard(player, new Board(BoardType.WAITING)); //show a waiting board
         if(a.size == a.lobbyPlayers.size())
             a.countdownTask();
