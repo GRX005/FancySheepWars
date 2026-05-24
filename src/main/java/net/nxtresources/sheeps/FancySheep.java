@@ -61,10 +61,12 @@ public abstract class FancySheep {
             //sh.setVelocity(dir.clone().multiply(speed)); //first kick
             sheep = sh;
             customize();
+            sh.setGravity(false);
             sh.getPersistentDataContainer().set(Main.shKey, PersistentDataType.STRING, type.name());
             //Location shLoc = sh.getLocation();
             final var nmsSh = ((CraftEntity) sh).getHandle();
             final int[] t = {0};
+            final double[] yVel = {vel.getY()};
 
             Bukkit.getScheduler().runTaskTimer(Main.getInstance(), task -> {
                 //int t = timer.getAndIncrement();
@@ -77,8 +79,10 @@ public abstract class FancySheep {
                     removeSh();
                     return;
                 }
-
-                sh.setVelocity(vel); //loop kick
+                if (gravity) {
+                    yVel[0] = (yVel[0] - 0.03) * 0.99;
+                }
+                sh.setVelocity(new Vector(vel.getX(), yVel[0], vel.getZ()));
                 var shLoc = sh.getLocation();
 
                 trail(shLoc, shLoc.getWorld(), sheep.getVelocity());
