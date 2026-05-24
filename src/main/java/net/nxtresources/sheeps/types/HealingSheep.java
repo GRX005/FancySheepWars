@@ -18,7 +18,7 @@ import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 
 public class HealingSheep extends FancySheep {
 
-    int max = 2000;
+    int max = 4000;
     int ticksRun = 0;
     public HealingSheep(Player owner) {
         super(SheepType.HEALING, owner);
@@ -110,6 +110,13 @@ public class HealingSheep extends FancySheep {
                         .location(loc.clone().add(Math.cos(a) * r, 0.5, Math.sin(a) * r))
                         .extra(0)
                         .spawn();
+            }
+            // Gradually accelerating flash
+            if (ticksRun >= 2000) {
+                double progress = (double)(ticksRun - 2000) / (max - 2000);
+                int interval = (int)(200 - progress * 160); // 200 → 40
+                int phase = (ticksRun / Math.max(interval, 40)) % 2;
+                sheep.setColor(phase == 0 ? type.dyeColor() : org.bukkit.DyeColor.WHITE);
             }
 
             // Soft glow at the sheep (center beacon)
