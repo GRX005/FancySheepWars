@@ -121,6 +121,11 @@ Items:
       name: '&9&lBLUE &fTeam'
       lore:
         - '&e&nClick to set the team spawn'
+  Back:
+    name: "&cBack"
+    lore:
+      - '&e&nClick to go back to'
+      - '&e&nprevious step'
   LeaveSetup:
     name: '&cLeave setup mode'
     lore:

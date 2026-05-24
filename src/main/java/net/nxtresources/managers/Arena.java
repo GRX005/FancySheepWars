@@ -187,6 +187,8 @@ public class Arena {
 
         public Location pos1, pos2, waitingLobby, waitingPos1, waitingPos2;
 
+        public BukkitTask mapDustTask, mapPointTask, waitingDustTask, waitingPointTask;
+
         public Temp(String name, int size) {
             this.name = name;
             this.size = size;

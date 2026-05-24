@@ -94,6 +94,22 @@ public class SetupMgr {
                 player.getInventory().setItem(1, setBlueSheep);
             }
         }
+        player.getInventory().setItem(7, back);
+        player.getInventory().setItem(8, leaveSetup);
+    }
+    public void giveForPrevious(Player player, SessionData session) {
+        player.getInventory().clear();
+        SetupStep step = session.step;
+        switch (step) {
+            case LOBBY_REGION -> player.getInventory().setItem(0, selectorTool);
+            case LOBBY_SPAWN -> player.getInventory().setItem(0, waitingSelectorTool);
+            case RED_TEAM_SPAWNS -> player.getInventory().setItem(0, setwaitinglobby);
+            case BLUE_TEAM_SPAWNS -> player.getInventory().setItem(0, red);
+            case SHEEP_SPAWNS -> player.getInventory().setItem(0, blue);
+        }
+        SetupStep previous = step.previous();
+        session.step = previous;
+        if (previous != null) player.sendMessage(Main.color(MsgCache.get("Arena.Setup.NextStep").replace("%step%", MsgCache.get(previous.getStepName()))));
         player.getInventory().setItem(8, leaveSetup);
     }
 

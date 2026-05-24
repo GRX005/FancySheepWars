@@ -77,6 +77,12 @@ public class ItemMgr {
             .setAmount(1)
             .setPD(Main.itemData, "SetBlueSheep")
             .build();
+    public static ItemStack back = new ItemBuilder(Material.REDSTONE)
+            .setDisplayName(Main.color(MsgCache.get("Items.Back.name")))
+            .setLore(ssLore.stream().map(Main::color).toArray(Component[]::new))
+            .setAmount(1)
+            .setPD(Main.itemData, "Back")
+            .build();
 
     //default items
     public static ItemStack leaveArena = new ItemBuilder(Material.BARRIER)

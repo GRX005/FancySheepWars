@@ -22,7 +22,7 @@ public final class Main extends JavaPlugin {
     private ConfigMgr configMgr;
 
     public static final Gson gson = new Gson();
-    public static NamespacedKey shKey, sheepKickupKey, itemData;
+    public static NamespacedKey shKey, sheepKickupKey, itemData, placeableKey;
 
     @Override
     public void onEnable() {
