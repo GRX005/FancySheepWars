@@ -186,17 +186,16 @@ public class InteractEvent implements Listener {
                 if ("MapSelector".equals(pdc)) {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var temp = session.temp;
-                    Location loc = setLocation;
 
                     if (temp.pos1 == null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
-                        temp.pos1 = loc;
+                        temp.pos1 = setLocation;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.MapRegionSelectorPOS1")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
                     } else if (temp.pos1 != null && temp.pos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
-                        temp.pos2 = loc;
+                        temp.pos2 = setLocation;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.MapRegionSelectorPOS2")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
@@ -281,7 +280,6 @@ public class InteractEvent implements Listener {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     var temp = session.temp;
-                    Location loc = setLocation;
 
                     if(session.step != SetupStep.MAP_REGION) {
                         if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
@@ -291,14 +289,14 @@ public class InteractEvent implements Listener {
                     }
 
                     if (temp.waitingPos1 == null && temp.waitingPos2 == null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
-                        temp.waitingPos1 = loc;
+                        temp.waitingPos1 = setLocation;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.WaitingLobbyRegionSelectorPOS1")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
                     } else if (temp.waitingPos1 != null && temp.waitingPos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
-                        temp.waitingPos2 = loc;
+                        temp.waitingPos2 = setLocation;
 
                         if(session.step != SetupStep.MAP_REGION) {
                             if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
