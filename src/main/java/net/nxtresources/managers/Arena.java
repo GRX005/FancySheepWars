@@ -77,7 +77,7 @@ public class Arena {
     private BukkitRunnable dropTask() {
         return new BukkitRunnable() {
             final Random r = new Random();
-            private final List<SheepType> sheeps =List.of(SheepType.EXPLOSIVE,SheepType.HEALING);
+            private final List<SheepType> sheeps = List.of(SheepType.EXPLOSIVE, SheepType.HEALING);
             @Override
             public void run() {
                 var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());

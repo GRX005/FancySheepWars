@@ -2,8 +2,7 @@ package net.nxtresources.sheeps;
 
 import net.nxtresources.Main;
 import net.nxtresources.enums.SheepType;
-import net.nxtresources.sheeps.types.ExplSheep;
-import net.nxtresources.sheeps.types.HealingSheep;
+import net.nxtresources.sheeps.types.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
