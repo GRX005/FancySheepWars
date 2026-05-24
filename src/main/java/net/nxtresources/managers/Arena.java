@@ -81,8 +81,8 @@ public class Arena {
             private final List<SheepType> sheeps = List.of(SheepType.EXPLOSIVE, SheepType.HEALING);
             @Override
             public void run() {
-                dropTimer--;
-                if(dropTimer == 0) {
+//                dropTimer--;
+//                if(dropTimer == 0) {
                     var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());
                     var blueAvailable = SheepMgr.getFreeSheepSpawns(getBlueSheepSpawns());
                     if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
@@ -95,8 +95,8 @@ public class Arena {
                     }
                     if(stat == ArenaStatus.WAITING)
                         this.cancel();
-                    dropTimer = 10;
-                }
+//                    dropTimer = 10;
+                //}
             }
         };
     }
