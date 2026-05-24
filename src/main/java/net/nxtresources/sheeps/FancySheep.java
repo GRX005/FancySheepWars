@@ -46,8 +46,11 @@ public abstract class FancySheep {
 
     public void shoot(boolean gravity) {
         var loc = owner.getLocation().add(0, 1.8, 0);
-        var vel = loc.getDirection().multiply(speed); // Pre-calculate velocity
-        loc.add(vel.clone().multiply(1.5 / speed));
+
+        double initialSpeed = gravity ? speed * 3.0 : speed;
+        var vel = loc.getDirection().multiply(initialSpeed);
+
+        loc.add(loc.getDirection().multiply(1.5));
         var wrld = loc.getWorld();
 
         Particle.SMOKE.builder()
@@ -58,37 +61,52 @@ public abstract class FancySheep {
                 .spawn();
 
         wrld.spawn(loc, Sheep.class, sh -> {
-            //sh.setVelocity(dir.clone().multiply(speed)); //first kick
             sheep = sh;
             customize();
-            sh.setGravity(false);
             sh.getPersistentDataContainer().set(Main.shKey, PersistentDataType.STRING, type.name());
-            //Location shLoc = sh.getLocation();
+
             final var nmsSh = ((CraftEntity) sh).getHandle();
             final int[] t = {0};
-            final double[] yVel = {vel.getY()};
+
+            final boolean[] transitioned = {false};
 
             Bukkit.getScheduler().runTaskTimer(Main.getInstance(), task -> {
-                //int t = timer.getAndIncrement();
                 if (!sh.isValid()) {
                     task.cancel();
                     return;
                 }
+
                 if (++t[0] > 80) {
                     task.cancel();
                     removeSh();
                     return;
                 }
-                if (gravity) {
-                    yVel[0] = (yVel[0] - 0.03) * 0.99;
-                }
-                sh.setVelocity(new Vector(vel.getX(), yVel[0], vel.getZ()));
-                var shLoc = sh.getLocation();
 
-                trail(shLoc, shLoc.getWorld(), sheep.getVelocity());
+                // --- KÉTFAZISÚ GRAVITÁCIÓS FIZIKA ---
+                if (gravity) {
+                    if (t[0] <= 7) {
+                        // 1. FÁZIS (Első 7 tick / ~0.35 mp):
+                        // A 'vel' vektor változatlan marad. Teljesen egyenesen repül 3x sebességgel.
+                    } else {
+                        // 2. FÁZIS (A 7. tick után): Beindul a gravitáció és lelassul normál sebességre
+                        if (!transitioned[0]) {
+                            //visszaállítjuk a normál 'speed' értékre
+                            vel.multiply(0.3);
+                            transitioned[0] = true;
+                        }
+
+                        vel.setY(vel.getY() - 0.06);
+                        vel.setX(vel.getX() * 0.98);
+                        vel.setZ(vel.getZ() * 0.98);
+                    }
+                }
+                sh.setVelocity(vel);
+
+                var shLoc = sh.getLocation();
+                trail(shLoc, shLoc.getWorld(), sh.getVelocity());
                 tick(t[0], shLoc);
 
-                if(nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()) {
+                if (nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()) {
                     task.cancel();
                     sh.setVelocity(new Vector());
                     explode();
