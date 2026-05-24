@@ -3,6 +3,7 @@ package net.nxtresources.utils;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.nxtresources.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -35,7 +36,7 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setDisplayName(Component str) {
-        im.displayName((str));
+        im.displayName(Component.empty().decoration(TextDecoration.ITALIC, false).append(str));
         return this;
     }
 
@@ -46,7 +47,10 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setLore(Component...comp) {
-        im.lore(Arrays.asList(comp));
+        var list = Arrays.stream(comp)
+                .map(c -> Component.empty().decoration(TextDecoration.ITALIC, false).append(c))
+                .toList();
+        im.lore(list);
         return this;
     }
 

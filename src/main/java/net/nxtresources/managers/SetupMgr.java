@@ -46,7 +46,6 @@ public class SetupMgr {
             player.getInventory().clear();
             player.getInventory().setItem(0, selectorTool);
             player.getInventory().setItem(8, leaveSetup);
-            player.getInventory().setItem(7, saveAndExit);
         }
         return 0; //temp arena succ. created
     }
@@ -95,7 +94,6 @@ public class SetupMgr {
                 player.getInventory().setItem(1, setBlueSheep);
             }
         }
-        player.getInventory().setItem(7, saveAndExit);
         player.getInventory().setItem(8, leaveSetup);
     }
 

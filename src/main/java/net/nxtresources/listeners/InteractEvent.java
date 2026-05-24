@@ -23,6 +23,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Map;
 
+import static net.nxtresources.managers.ItemMgr.saveAndExit;
 import static org.bukkit.Material.PLAYER_HEAD;
 
 public class InteractEvent implements Listener {
@@ -57,9 +58,12 @@ public class InteractEvent implements Listener {
             return;
         }
 
-        if(!(action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK)) return;
+        if (action == Action.LEFT_CLICK_AIR) return;
 
         var pdc = meta.getPersistentDataContainer().get(Main.itemData, PersistentDataType.STRING);
+        Location setLocation;
+        if (event.getClickedBlock() != null) setLocation = event.getClickedBlock().getLocation();
+        else setLocation = player.getLocation();
         switch (item.getType()) {
             case BOOK -> {
                 if ("ArenaSelector".equals(pdc)) ArenaSelectorGui.open(player);
@@ -68,18 +72,18 @@ public class InteractEvent implements Listener {
                 if ("SetWaitingLobby".equals(pdc)) {
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     if(session.step != SetupStep.MAP_REGION){
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                        if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             event.setCancelled(true);
                             return;
                         }
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.waitingPos1, session.temp.waitingPos2)) {
+                        if(Utils.isOutsideRegion(setLocation, session.temp.waitingPos1, session.temp.waitingPos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "WAITING_LOBBY_REGION")));
                             event.setCancelled(true);
                             return;
                         }
                     }
-                    Utils.drawPoint(player.getLocation(), Color.ORANGE, Color.YELLOW, player.getUniqueId());
+                    Utils.drawPoint(setLocation, Color.ORANGE, Color.YELLOW, player.getUniqueId());
                     session.temp.waitingLobby = player.getLocation();
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.setWaitingLobby").replace("%arena_name%", session.arenaName)));
                     Main.getSetupMgr().checkStep(player);
@@ -128,18 +132,18 @@ public class InteractEvent implements Listener {
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     Location playerLoc = player.getLocation().add(0.5, 0, 0.5);
                     if(session.step != SetupStep.MAP_REGION){
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                        if(Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             event.setCancelled(true);
                             return;
                         }
-                        if(!Utils.isOutsideRegion(player.getLocation(), session.temp.waitingPos1, session.temp.waitingPos2)) {
+                        if(!Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.waitingPos1, session.temp.waitingPos2)) {
                             player.sendMessage(Main.color(MsgCache.get("NotAvailableInWaitingLobby")));
                             event.setCancelled(true);
                             return;
                         }
                     }
-                    Utils.drawPoint(player.getLocation(), Color.fromRGB(120, 255, 120), Color.fromRGB(0, 140, 0), player.getUniqueId());
+                    Utils.drawPoint(setLocation.add(0, 0.5, 0), Color.fromRGB(120, 255, 120), Color.fromRGB(0, 140, 0), player.getUniqueId());
                     session.temp.blueTeamSpawns.add(playerLoc);
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.setTeamSpawn").replace("%team%", formattedList.get("BLUE"))));
                     Main.getSetupMgr().checkStep(player);
@@ -155,18 +159,18 @@ public class InteractEvent implements Listener {
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     Location playerLoc = player.getLocation().add(0.5, 0, 0.5);
                     if(session.step != SetupStep.MAP_REGION){
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                        if(Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             event.setCancelled(true);
                             return;
                         }
-                        if(!Utils.isOutsideRegion(player.getLocation(), session.temp.waitingPos1, session.temp.waitingPos2)) {
+                        if(!Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.waitingPos1, session.temp.waitingPos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.NotAvailableInWaitingLobby")));
                             event.setCancelled(true);
                             return;
                         }
                     }
-                    Utils.drawPoint(player.getLocation(), Color.fromRGB(120, 255, 120), Color.fromRGB(0, 140, 0), player.getUniqueId());
+                    Utils.drawPoint(setLocation.add(0, 0.5, 0), Color.fromRGB(120, 255, 120), Color.fromRGB(0, 140, 0), player.getUniqueId());
                     session.temp.redTeamSpawns.add(playerLoc);
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.setTeamSpawn").replace("%team%", formattedList.get("RED"))));
                     Main.getSetupMgr().checkStep(player);
@@ -182,16 +186,16 @@ public class InteractEvent implements Listener {
                 if ("MapSelector".equals(pdc)) {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var temp = session.temp;
-                    Location loc = player.getLocation();
+                    Location loc = setLocation;
 
-                    if (temp.pos1 == null) {
+                    if (temp.pos1 == null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
                         temp.pos1 = loc;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.MapRegionSelectorPOS1")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                    } else {
+                    } else if (temp.pos1 != null && temp.pos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.pos2 = loc;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.MapRegionSelectorPOS2")
                                 .replace("%x%", String.format("%.2f", player.getX()))
@@ -219,21 +223,22 @@ public class InteractEvent implements Listener {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     if(session.step != SetupStep.MAP_REGION){
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                        if(Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             event.setCancelled(true);
                             return;
                         }
-                        if(!Utils.isOutsideRegion(player.getLocation(), session.temp.waitingPos1, session.temp.waitingPos2)) {
+                        if(!Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.waitingPos1, session.temp.waitingPos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.NotAvailableInWaitingLobby")));
                             event.setCancelled(true);
                             return;
                         }
                     }
-                    Utils.drawPoint(player.getLocation(), Color.RED, Color.PURPLE, player.getUniqueId());
+                    Utils.drawPoint(setLocation.add(0, 0.5, 0), Color.RED, Color.PURPLE, player.getUniqueId());
                     Location playerLoc = player.getLocation().add(0.5, 1, 0.5);
                     session.temp.redSheepSpawns.add(playerLoc);
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.setSheepSpawn").replace("%team%", MsgCache.get("Arena.Teams.Red"))));
+                    if (!session.temp.blueSheepSpawns.isEmpty() && !session.temp.redSheepSpawns.isEmpty()) player.getInventory().setItem(7, saveAndExit);
                     event.setCancelled(true);
                 }
             }
@@ -247,21 +252,22 @@ public class InteractEvent implements Listener {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     if(session.step != SetupStep.MAP_REGION){
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                        if(Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             event.setCancelled(true);
                             return;
                         }
-                        if(!Utils.isOutsideRegion(player.getLocation(), session.temp.waitingPos1, session.temp.waitingPos2)) {
+                        if(!Utils.isOutsideRegion(setLocation.add(0, 1, 0), session.temp.waitingPos1, session.temp.waitingPos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.NotAvailableInWaitingLobby")));
                             event.setCancelled(true);
                             return;
                         }
                     }
-                    Utils.drawPoint(player.getLocation(), Color.BLUE, Color.AQUA, player.getUniqueId());
+                    Utils.drawPoint(setLocation.add(0, 0.5, 0), Color.BLUE, Color.AQUA, player.getUniqueId());
                     Location playerLoc = player.getLocation().add(0.5, 1, 0.5);
                     session.temp.blueSheepSpawns.add(playerLoc);
                     player.sendMessage(Main.color(MsgCache.get("Arena.Setup.setSheepSpawn").replace("%team%", MsgCache.get("Arena.Teams.Blue"))));
+                    if (!session.temp.blueSheepSpawns.isEmpty() && !session.temp.redSheepSpawns.isEmpty()) player.getInventory().setItem(7, saveAndExit);
                     event.setCancelled(true);
                 }
             }
@@ -275,27 +281,27 @@ public class InteractEvent implements Listener {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     var temp = session.temp;
-                    Location loc = player.getLocation();
+                    Location loc = setLocation;
 
                     if(session.step != SetupStep.MAP_REGION) {
-                        if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                        if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             return;
                         }
                     }
 
-                    if (temp.waitingPos1 == null && temp.waitingPos2 == null) {
+                    if (temp.waitingPos1 == null && temp.waitingPos2 == null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
                         temp.waitingPos1 = loc;
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.WaitingLobbyRegionSelectorPOS1")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                    } else {
+                    } else if (temp.waitingPos1 != null && temp.waitingPos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.waitingPos2 = loc;
 
                         if(session.step != SetupStep.MAP_REGION) {
-                            if(Utils.isOutsideRegion(player.getLocation(), session.temp.pos1, session.temp.pos2)) {
+                            if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
                                 player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly")));
                                 return;
                             }
