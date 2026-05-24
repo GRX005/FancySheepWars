@@ -105,7 +105,22 @@ public final class WorldMgr {
                     if (tableSize > 65535) throw new IOException("Too many unique block states: " + tableSize);
                     String[] table = new String[tableSize];
                     for (var e : globalPalette.object2IntEntrySet()) table[e.getIntValue()] = e.getKey();
+                    Bukkit.getScheduler().runTask(Main.getInstance(), () -> {
 
+                                wrld.setGameRule(GameRules.SPAWN_MOBS, false);
+                                wrld.setGameRule(GameRules.ADVANCE_WEATHER, false);
+                                wrld.setGameRule(GameRules.ADVANCE_TIME, false);
+                                wrld.setGameRule(GameRules.SPAWN_PHANTOMS, false);
+                                wrld.setGameRule(GameRules.BLOCK_DROPS, false);
+                                wrld.setGameRule(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, false);
+                                wrld.setGameRule(GameRules.ENTITY_DROPS, false);
+                                wrld.setGameRule(GameRules.LOCATOR_BAR, false);
+                                wrld.setGameRule(GameRules.IMMEDIATE_RESPAWN, true);
+                                wrld.setGameRule(GameRules.MOB_DROPS, false);
+                                wrld.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
+                                wrld.setGameRule(GameRules.SPREAD_VINES, false);
+                                wrld.setGameRule(GameRules.NATURAL_HEALTH_REGENERATION, false);
+                            });
                     toDisk(arName, entries, table);
                 }
             } catch (ExecutionException | InterruptedException | IOException e) {
@@ -191,19 +206,6 @@ public final class WorldMgr {
                         wrld.getBlockAt(pb.x, pb.y, pb.z).setBlockData(pb.data, false);
                     }
                     task.cancel();
-                    wrld.setGameRule(GameRules.SPAWN_MOBS, false);
-                    wrld.setGameRule(GameRules.ADVANCE_WEATHER, false);
-                    wrld.setGameRule(GameRules.ADVANCE_TIME, false);
-                    wrld.setGameRule(GameRules.SPAWN_PHANTOMS, false);
-                    wrld.setGameRule(GameRules.BLOCK_DROPS, false);
-                    wrld.setGameRule(GameRules.ALLOW_ENTERING_NETHER_USING_PORTALS, false);
-                    wrld.setGameRule(GameRules.ENTITY_DROPS, false);
-                    wrld.setGameRule(GameRules.LOCATOR_BAR, false);
-                    wrld.setGameRule(GameRules.IMMEDIATE_RESPAWN, true);
-                    wrld.setGameRule(GameRules.MOB_DROPS, false);
-                    wrld.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
-                    wrld.setGameRule(GameRules.SPREAD_VINES, false);
-                    wrld.setGameRule(GameRules.NATURAL_HEALTH_REGENERATION, false);
                     Main.getInstance().getLogger().info(arName + " loaded in " + (System.currentTimeMillis() - t) + "ms");
                 }, 0L, 1L);
 
