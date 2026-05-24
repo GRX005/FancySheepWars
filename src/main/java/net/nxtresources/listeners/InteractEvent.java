@@ -3,6 +3,7 @@ package net.nxtresources.listeners;
 import net.nxtresources.Main;
 import net.nxtresources.enums.SetupStep;
 import net.nxtresources.enums.SheepType;
+import net.nxtresources.managers.Arena;
 import net.nxtresources.managers.ArenaMgr;
 import net.nxtresources.managers.ItemMgr;
 import net.nxtresources.managers.SetupMgr;
@@ -25,6 +26,7 @@ import java.util.Map;
 
 import static net.nxtresources.managers.ItemMgr.back;
 import static net.nxtresources.managers.ItemMgr.saveAndExit;
+import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 import static org.bukkit.Material.PLAYER_HEAD;
 
 public class InteractEvent implements Listener {
@@ -49,6 +51,7 @@ public class InteractEvent implements Listener {
             SheepType type = SheepType.valueOf(key);
             FancySheep sheep = FancySheep.create(type, player);
             sheep.shoot(action.isRightClick());
+            aliveSheeps.put(Arena.getTeam(player), sheep.sheep.getUniqueId());
             player.playSound(
                     player.getLocation(),
                     Sound.ENTITY_SHEEP_AMBIENT, // or another sheep-related sound

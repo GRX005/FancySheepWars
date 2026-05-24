@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import static net.nxtresources.managers.ItemMgr.explSheep;
+import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 
 public class ExplSheep extends FancySheep {
 
@@ -82,6 +83,8 @@ public class ExplSheep extends FancySheep {
     @Override
     public void explode() {
         sheep.remove();
+        //remove from aliveSheeps map
+        aliveSheeps.values().removeIf(uuid -> uuid.equals(sheep.getUniqueId()));
         sheep.getLocation().createExplosion(sheep,4F, false);
         //world.spawnParticle(Particle.EXPLOSION, shLoc, 1); //NOT NEEDED SEE EVENT CANCEL OR NOT?
         //world.playSound(shLoc, Sound.ENTITY_GENERIC_EXPLODE, 4F,0.7F); //In MC pitch is random betw: 0.56-0.84

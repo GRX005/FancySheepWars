@@ -1,5 +1,8 @@
 package net.nxtresources.listeners;
 
+import net.nxtresources.enums.TeamType;
+import net.nxtresources.managers.Arena;
+import net.nxtresources.managers.SheepMgr;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
 import org.bukkit.event.EventHandler;
@@ -8,6 +11,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.util.Vector;
 
+import java.util.UUID;
+
 public class SheepDmg implements Listener {
 
     @EventHandler
@@ -15,6 +20,15 @@ public class SheepDmg implements Listener {
         if (e.getCause() != EntityDamageEvent.DamageCause.ENTITY_EXPLOSION ||
                 !(e.getEntity() instanceof Player p) ||
                 !(e.getDamager() instanceof Sheep s)) return;
+
+        TeamType damagedTeam = Arena.getTeam(p);
+        if (damagedTeam != null) {
+            UUID teamSheep = SheepMgr.aliveSheeps.get(damagedTeam);
+            if (teamSheep != null && teamSheep.equals(s.getUniqueId())) {
+                e.setCancelled(true);
+                return;
+            }
+        }
 
         Vector v = p.getLocation().toVector().subtract(s.getLocation().toVector());
         double dist = v.length();
@@ -33,6 +47,19 @@ public class SheepDmg implements Listener {
         // even when colliding with the sheep (approx dist 1.2)
         p.damage(dmg);
         p.sendMessage(String.valueOf(dmg));
+    }
+
+    @EventHandler
+    public void SheepHit(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Sheep s) ||
+                !(e.getDamager() instanceof Player p)) return;
+
+        TeamType attackerTeam = Arena.getTeam(p);
+        if (attackerTeam == null) return;
+
+        UUID teamSheep = SheepMgr.aliveSheeps.get(attackerTeam);
+        if (teamSheep != null && teamSheep.equals(s.getUniqueId()))
+            e.setCancelled(true);
     }
 
 }

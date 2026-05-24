@@ -14,6 +14,7 @@ import org.bukkit.util.Vector;
 import java.util.Objects;
 
 import static net.nxtresources.managers.ItemMgr.healingSheep;
+import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 
 public class HealingSheep extends FancySheep {
 
@@ -58,6 +59,8 @@ public class HealingSheep extends FancySheep {
     @Override
     public void removeSh() {
         sheep.remove();
+        //remove from aliveSheeps map
+        aliveSheeps.values().removeIf(uuid -> uuid.equals(sheep.getUniqueId()));
     }
     @Override
     public void explode() {
@@ -65,6 +68,7 @@ public class HealingSheep extends FancySheep {
             if(ticksRun>=max || sheep.isDead()) {
                 if (!sheep.isDead())
                     sheep.remove();
+                aliveSheeps.values().removeIf(uuid -> uuid.equals(sheep.getUniqueId()));
                 expl.cancel();
                 return;
             }
