@@ -82,6 +82,7 @@ Arena:
     MapRegionSelectorPOS2: '%prefix% &aMap region pos2 set! Location: X: &2%x% &aY: &2%y% &aZ: &2%z%'
     NextStep: '%prefix% &aStep completed! Next: &2%step%'
     InsideOnly: '%prefix% &cOnly available in the %step% region!'
+    RegionTooSmall: '%prefix% &cThe region is too small! Minimum size: &e%min%'
     StepsNotComplete: '%prefix% &cSetup steps is not completed! Please check steps.'
     NotAvailableInWaitingLobby: '%prefix% &cNot available in the Waiting region!'
     Steps:

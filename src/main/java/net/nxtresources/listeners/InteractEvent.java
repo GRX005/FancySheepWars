@@ -72,12 +72,12 @@ public class InteractEvent implements Listener {
                 if ("SetWaitingLobby".equals(pdc)) {
                     var session = SetupMgr.sessions.get(player.getUniqueId());
                     if(session.step != SetupStep.MAP_REGION){
-                        if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
+                        if (Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "MAP_REGION")));
                             event.setCancelled(true);
                             return;
                         }
-                        if(Utils.isOutsideRegion(setLocation, session.temp.waitingPos1, session.temp.waitingPos2)) {
+                        if (Utils.isOutsideRegion(setLocation, session.temp.waitingPos1, session.temp.waitingPos2)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly").replace("%step%", "WAITING_LOBBY_REGION")));
                             event.setCancelled(true);
                             return;
@@ -196,6 +196,12 @@ public class InteractEvent implements Listener {
                         ));
                     } else if (temp.pos1 != null && temp.pos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.pos2 = setLocation;
+                        if (Utils.isRegionTooSmall(temp.pos1, temp.pos2, 10, 5, 10)) {
+                            player.sendMessage(Main.color(MsgCache.get("Arena.Setup.RegionTooSmall").replace("%min%", "10x5x10")));
+                            temp.pos2 = null;
+                            event.setCancelled(true);
+                            return;
+                        }
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.MapRegionSelectorPOS2")
                                 .replace("%x%", String.format("%.2f", player.getX()))
                                 .replace("%y%", String.format("%.2f", player.getY()))
@@ -298,11 +304,18 @@ public class InteractEvent implements Listener {
                     } else if (temp.waitingPos1 != null && temp.waitingPos2 == null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.waitingPos2 = setLocation;
 
+
                         if(session.step != SetupStep.MAP_REGION) {
                             if(Utils.isOutsideRegion(setLocation, session.temp.pos1, session.temp.pos2)) {
                                 player.sendMessage(Main.color(MsgCache.get("Arena.Setup.InsideOnly")));
                                 return;
                             }
+                        }
+                        if (Utils.isRegionTooSmall(temp.waitingPos1, temp.waitingPos2, 5, 3, 5)) {
+                            player.sendMessage(Main.color(MsgCache.get("Arena.Setup.RegionTooSmall").replace("%min%", "5x3x5")));
+                            temp.waitingPos2 = null;
+                            event.setCancelled(true);
+                            return;
                         }
 
                         player.sendMessage(Main.color(MsgCache.get("Arena.Setup.WaitingLobbyRegionSelectorPOS2")

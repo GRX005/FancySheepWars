@@ -97,4 +97,10 @@ public class Utils {
 
         return !(loc.getX() >= minX) || !(loc.getX() <= maxX) || !(loc.getY() >= minY) || !(loc.getY() <= maxY) || !(loc.getZ() >= minZ) || !(loc.getZ() <= maxZ);
     }
+    public static boolean isRegionTooSmall(Location pos1, Location pos2, int minX, int minY, int minZ) {
+        int dx = Math.abs(pos1.getBlockX() - pos2.getBlockX()) + 1;
+        int dy = Math.abs(pos1.getBlockY() - pos2.getBlockY()) + 1;
+        int dz = Math.abs(pos1.getBlockZ() - pos2.getBlockZ()) + 1;
+        return dx < minX || dy < minY || dz < minZ;
+    }
 }
