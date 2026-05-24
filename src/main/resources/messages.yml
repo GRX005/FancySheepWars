@@ -233,7 +233,7 @@ Scoreboards:
       - ' &9&lBLUE &7(&a%blue_size%&7/&a%blue_max%&7)'
       - ' &c&lRED &7(&a%red_size%&7/&a%red_max%&7)'
       - ''
-      - '&8» &7Next sheep: &f8s'
+      - '&8» &7Next sheep: &f%next_sheep%'
       - '&8» &7Kills: &f2'
       - ''
       - '<center>&eyourServer.com'

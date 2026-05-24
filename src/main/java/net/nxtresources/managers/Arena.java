@@ -29,8 +29,9 @@ public class Arena {
     private final Set<String> REDteamSpawns = new HashSet<>();
     private final Set<String> BLUEteamSpawns = new HashSet<>();
     //Csak innen lehet hozzaadni, 1 helyen.
-    public transient volatile long prog = 0;
-    private BukkitTask dTask;
+    public transient volatile int prog;
+    public transient int dropTimer;
+    public BukkitTask dTask;
 
     public String name, waitingLobbyLocation, wName /*Needs to be str, as gson can't save World.*/;
     public int size;
@@ -66,8 +67,8 @@ public class Arena {
     @SuppressWarnings("NonAtomicOperationOnVolatileField")
     private void arenaTask() {
         Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), t-> {
-            prog++;
-            if (prog == 600L /* 10 min */ || !sufficientPlayers()) {
+            prog--;
+            if (prog == 0L || !sufficientPlayers()) {
                 Bukkit.getScheduler().runTask(Main.getInstance(), Arena.this::end);
                 t.cancel();
             }
@@ -80,18 +81,22 @@ public class Arena {
             private final List<SheepType> sheeps = List.of(SheepType.EXPLOSIVE, SheepType.HEALING);
             @Override
             public void run() {
-                var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());
-                var blueAvailable = SheepMgr.getFreeSheepSpawns(getBlueSheepSpawns());
-                if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
-                    var redLoc = redAvailable.get(r.nextInt(redAvailable.size()));
-                    var blueLoc = blueAvailable.get(r.nextInt(blueAvailable.size()));
-                    var redSheep = sheeps.get(r.nextInt(sheeps.size()));
-                    var blueSheep = sheeps.get(r.nextInt(sheeps.size()));
-                    SheepMgr.spawnSheep(redLoc, redSheep);
-                    SheepMgr.spawnSheep(blueLoc, blueSheep);
+                dropTimer--;
+                if(dropTimer == 0) {
+                    var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());
+                    var blueAvailable = SheepMgr.getFreeSheepSpawns(getBlueSheepSpawns());
+                    if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
+                        var redLoc = redAvailable.get(r.nextInt(redAvailable.size()));
+                        var blueLoc = blueAvailable.get(r.nextInt(blueAvailable.size()));
+                        var redSheep = sheeps.get(r.nextInt(sheeps.size()));
+                        var blueSheep = sheeps.get(r.nextInt(sheeps.size()));
+                        SheepMgr.spawnSheep(redLoc, redSheep);
+                        SheepMgr.spawnSheep(blueLoc, blueSheep);
+                    }
+                    if(stat == ArenaStatus.WAITING)
+                        this.cancel();
+                    dropTimer = 10;
                 }
-                if(stat == ArenaStatus.WAITING)
-                    this.cancel();
             }
         };
     }
@@ -124,12 +129,12 @@ public class Arena {
             var blueTeam = getBlueTeamSpawns().iterator();
             var redTeam = getRedTeamSpawns().iterator();
 
-            for(var player : red){
+            for(var player : red) {
                 if(!redTeam.hasNext()) redTeam = getBlueTeamSpawns().iterator();
                 player.teleportAsync(redTeam.next());
                 BoardMgr.setBoard(player, new Board(BoardType.INGAME));
             }
-            for(var player : blue){
+            for(var player : blue) {
                 if(!blueTeam.hasNext()) blueTeam = getBlueTeamSpawns().iterator();
                 player.teleportAsync(blueTeam.next());
                 BoardMgr.setBoard(player, new Board(BoardType.INGAME));
@@ -137,6 +142,8 @@ public class Arena {
 
             WorldMgr.getInst().rmLobby(Bukkit.getWorld(wName),waitingPos1,waitingPos2);
             lobbyPlayers.clear();
+            dropTimer = 10;
+            prog = 600;
             dTask = dropTask().runTaskTimer(Main.getInstance(), 20L, 200L);
             arenaTask();
         } catch (Exception e) {
@@ -153,7 +160,7 @@ public class Arena {
             BoardMgr.setBoard(p, new Board(BoardType.LOBBY));
         }));
         teams.clear();
-        prog = 0;
+        prog = 600; /* 10 min */
         //Prog ==0 and status != waiting -> Arena is restoring.
         var wrld = Objects.requireNonNull(Bukkit.getWorld(wName));
         WorldMgr.getInst().toWrld(wrld,name);
