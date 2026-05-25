@@ -3,7 +3,6 @@ package net.nxtresources.listeners;
 import net.nxtresources.Main;
 import net.nxtresources.enums.SetupStep;
 import net.nxtresources.enums.SheepType;
-import net.nxtresources.managers.Arena;
 import net.nxtresources.managers.ArenaMgr;
 import net.nxtresources.managers.ItemMgr;
 import net.nxtresources.managers.SetupMgr;
@@ -24,8 +23,8 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Map;
 
+import static net.nxtresources.managers.ItemMgr.back;
 import static net.nxtresources.managers.ItemMgr.saveAndExit;
-import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 import static org.bukkit.Material.PLAYER_HEAD;
 
 public class InteractEvent implements Listener {
@@ -50,7 +49,6 @@ public class InteractEvent implements Listener {
             SheepType type = SheepType.valueOf(key);
             FancySheep sheep = FancySheep.create(type, player);
             sheep.shoot(action.isRightClick());
-            aliveSheeps.put(Arena.getTeam(player), sheep.sheep.getUniqueId());
             player.playSound(
                     player.getLocation(),
                     Sound.ENTITY_SHEEP_AMBIENT, // or another sheep-related sound
@@ -60,6 +58,8 @@ public class InteractEvent implements Listener {
             event.setCancelled(true);
             return;
         }
+
+        if (action == Action.LEFT_CLICK_AIR) return;
 
         var pdc = meta.getPersistentDataContainer().get(Main.itemData, PersistentDataType.STRING);
         Location setLocation;
@@ -192,7 +192,7 @@ public class InteractEvent implements Listener {
                     if (event.getHand() != EquipmentSlot.HAND) return;
                     var temp = session.temp;
 
-                    if (event.getAction() == Action.LEFT_CLICK_BLOCK || event.getAction() == Action.LEFT_CLICK_AIR) {
+                    if (event.getAction() == Action.LEFT_CLICK_BLOCK) {
                         temp.pos1 = setLocation;
                         Utils.cancelPointTask(player.getUniqueId(), temp.mapPointTask);
                         temp.mapPointTask = null;
@@ -201,7 +201,7 @@ public class InteractEvent implements Listener {
                                 .replace("%y%", String.format("%.2f", player.getY()))
                                 .replace("%z%", String.format("%.2f", player.getZ()))
                         ));
-                    } else if (temp.pos1 != null && event.getAction() == Action.RIGHT_CLICK_BLOCK || event.getAction() == Action.RIGHT_CLICK_AIR) {
+                    } else if (temp.pos1 != null && event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                         temp.pos2 = setLocation;
                         if (Utils.isRegionTooSmall(temp.pos1, temp.pos2, 10, 5, 10)) {
                             player.sendMessage(Main.color(MsgCache.get("Arena.Setup.RegionTooSmall").replace("%min%", "10x5x10")));

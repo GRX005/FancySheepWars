@@ -11,7 +11,6 @@ import net.nxtresources.managers.scoreboard.BoardMgr;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.BlockVector;
 
@@ -75,30 +74,27 @@ public class Arena {
         },0,20);
     }
 
-    private BukkitRunnable dropTask() {
-        return new BukkitRunnable() {
-            final Random r = new Random();
-            private final List<SheepType> sheeps = List.of(SheepType.EXPLOSIVE, SheepType.HEALING);
-            @Override
-            public void run() {
-//                dropTimer--;
-//                if(dropTimer == 0) {
-                    var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());
-                    var blueAvailable = SheepMgr.getFreeSheepSpawns(getBlueSheepSpawns());
-                    if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
-                        var redLoc = redAvailable.get(r.nextInt(redAvailable.size()));
-                        var blueLoc = blueAvailable.get(r.nextInt(blueAvailable.size()));
-                        var redSheep = sheeps.get(r.nextInt(sheeps.size()));
-                        var blueSheep = sheeps.get(r.nextInt(sheeps.size()));
-                        SheepMgr.spawnSheep(redLoc, redSheep);
-                        SheepMgr.spawnSheep(blueLoc, blueSheep);
-                    }
-                    if(stat == ArenaStatus.WAITING)
-                        this.cancel();
-//                    dropTimer = 10;
-                //}
+    private void dropTask() {
+        List<SheepType> sheeps = List.of(SheepType.EXPLOSIVE, SheepType.HEALING);
+        final Random r = new Random();
+        dTask = Bukkit.getScheduler().runTaskTimer(Main.getInstance(), () -> {
+            dropTimer--;
+            if(dropTimer == 0L) {
+                var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());
+                var blueAvailable = SheepMgr.getFreeSheepSpawns(getBlueSheepSpawns());
+                if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
+                    var redLoc = redAvailable.get(r.nextInt(redAvailable.size()));
+                    var blueLoc = blueAvailable.get(r.nextInt(blueAvailable.size()));
+                    var redSheep = sheeps.get(r.nextInt(sheeps.size()));
+                    var blueSheep = sheeps.get(r.nextInt(sheeps.size()));
+                    SheepMgr.spawnSheep(redLoc, redSheep);
+                    SheepMgr.spawnSheep(blueLoc, blueSheep);
+                }
+                dropTimer = 10;
             }
-        };
+            if(stat == ArenaStatus.WAITING)
+                dTask.cancel();
+        },0L,20L);
     }
 
     public static TeamType getTeam(Player pl) {
@@ -142,10 +138,11 @@ public class Arena {
 
             WorldMgr.getInst().rmLobby(Bukkit.getWorld(wName),waitingPos1,waitingPos2);
             lobbyPlayers.clear();
+            prog = 600; /* 10 min */
             dropTimer = 10;
-            prog = 600;
-            dTask = dropTask().runTaskTimer(Main.getInstance(), 20L, 200L);
             arenaTask();
+            dropTask();
+
         } catch (Exception e) {
             Bukkit.broadcast(Component.text("Hiba tortent (valszeg dög levente hibajabol)"));
             System.out.println("Exception: "+e);
@@ -160,7 +157,6 @@ public class Arena {
             BoardMgr.setBoard(p, new Board(BoardType.LOBBY));
         }));
         teams.clear();
-        prog = 600; /* 10 min */
         //Prog ==0 and status != waiting -> Arena is restoring.
         var wrld = Objects.requireNonNull(Bukkit.getWorld(wName));
         WorldMgr.getInst().toWrld(wrld,name);

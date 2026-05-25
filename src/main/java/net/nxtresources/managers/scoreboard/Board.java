@@ -78,7 +78,7 @@ public class Board extends BaseBoard {
                 .findFirst()
                 .orElse(null);
         Arena arenaIG = ArenaMgr.arenas.stream()
-                .filter(a -> a.teams.stream().anyMatch(t -> t.tPlayers.contains(player)))
+                .filter(_ -> Arena.teams.stream().anyMatch(t -> t.tPlayers.contains(player)))
                 .findFirst()
                 .orElse(null);
         /*
@@ -99,25 +99,24 @@ public class Board extends BaseBoard {
          * */
         if(arenaIG !=null) {
             if(arenaIG.stat == ArenaStatus.STARTED) {
-                var blueSize = arenaIG.teams.stream()
+                var blueSize = Arena.teams.stream()
                         .filter(team -> team.type == TeamType.BLUE)
                         .map(team -> team.tPlayers.size())
                         .findFirst()
                         .orElse(0);
-                var redSize = arenaIG.teams.stream()
+                var redSize = Arena.teams.stream()
                         .filter(team -> team.type == TeamType.RED)
                         .map(team -> team.tPlayers.size())
                         .findFirst()
                         .orElse(0);
                 var prog = String.format("%d:%02d", arenaIG.prog / 60, arenaIG.prog % 60);
-                var dTask = String.format("%d:%02d", arenaIG.dropTimer / 60, arenaIG.prog % 60);
                 line = line
                         .replace("%arena_name%", arenaIG.name)
                         .replace("%red_max%", String.valueOf(arenaIG.getRedTeamSpawns().size()))
                         .replace("%blue_max%", String.valueOf(arenaIG.getBlueTeamSpawns().size()))
                         .replace("%red_size%", String.valueOf(redSize))
                         .replace("%blue_size%", String.valueOf(blueSize))
-                        //.replace("%next_sheep%", dTask)
+                        .replace("%next_sheep%", String.valueOf(arenaIG.dropTimer))
                         .replace("%time%", prog);
             }
         }
