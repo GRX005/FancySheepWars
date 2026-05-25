@@ -32,6 +32,9 @@ public class JoinAndQuitEvent implements Listener {
         FancySheep explosive = FancySheep.create(SheepType.EXPLOSIVE, player);
         explosive.give();
 
+        player.setHealth(20);
+        player.setFoodLevel(20);
+
         if(LobbyMgr.getLobbyLocation() == null) {
             player.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
             return;

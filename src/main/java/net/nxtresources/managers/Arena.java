@@ -151,10 +151,11 @@ public class Arena {
     }
 
     public void end() {
-        teams.forEach(e-> e.tPlayers.forEach(p -> {
-            ItemMgr.lobbyItems(p);
-            LobbyMgr.tpMainLobby(p);
-            BoardMgr.setBoard(p, new Board(BoardType.LOBBY));
+        teams.forEach(e-> e.tPlayers.forEach(player -> {
+            ItemMgr.lobbyItems(player);
+            LobbyMgr.tpMainLobby(player);
+            BoardMgr.setBoard(player, new Board(BoardType.LOBBY));
+            player.setHealth(20);
         }));
         teams.clear();
         //Prog ==0 and status != waiting -> Arena is restoring.

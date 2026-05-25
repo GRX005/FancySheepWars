@@ -78,7 +78,7 @@ public class Board extends BaseBoard {
                 .findFirst()
                 .orElse(null);
         Arena arenaIG = ArenaMgr.arenas.stream()
-                .filter(_ -> Arena.teams.stream().anyMatch(t -> t.tPlayers.contains(player)))
+                .filter(a -> a.teams.stream().anyMatch(t -> t.tPlayers.contains(player)))
                 .findFirst()
                 .orElse(null);
         /*
@@ -98,13 +98,13 @@ public class Board extends BaseBoard {
          * INGAME Board
          * */
         if(arenaIG !=null) {
-            if(arenaIG.stat == ArenaStatus.STARTED) {
-                var blueSize = Arena.teams.stream()
+            if(arenaIG.stat == ArenaStatus.STARTED ) {
+                var blueSize = arenaIG.teams.stream()
                         .filter(team -> team.type == TeamType.BLUE)
                         .map(team -> team.tPlayers.size())
                         .findFirst()
                         .orElse(0);
-                var redSize = Arena.teams.stream()
+                var redSize = arenaIG.teams.stream()
                         .filter(team -> team.type == TeamType.RED)
                         .map(team -> team.tPlayers.size())
                         .findFirst()

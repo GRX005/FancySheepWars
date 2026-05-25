@@ -75,7 +75,7 @@ public final class Main extends JavaPlugin {
         pm.registerEvents(new SheepEvent(), this);
         pm.registerEvents(new SheepDmg(), this);
         pm.registerEvents(new ClickEvent(), this);
-
+        pm.registerEvents(new FoodLvlChangeEvent(), this);
     }
 
     public static Main getInstance() {
