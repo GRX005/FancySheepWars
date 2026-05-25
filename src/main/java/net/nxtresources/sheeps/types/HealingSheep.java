@@ -9,6 +9,8 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.Objects;
@@ -125,11 +127,9 @@ public class HealingSheep extends FancySheep {
                     .offset(0.15, 0.3, 0.15)
                     .extra(0.005)
                     .spawn();
-            //TODO: Switch to regeneration effect
             for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
-                var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
-                var newHp = Math.min(player.getHealth() + 0.1, maxHp);
-                player.setHealth(newHp);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 60, 2));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 1));
                 Particle.HEART.builder()
                         .location(loc)
                         .count(3)
