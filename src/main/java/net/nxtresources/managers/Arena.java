@@ -31,6 +31,7 @@ public class Arena {
     public transient volatile int prog;
     public transient int dropTimer;
     public BukkitTask dTask;
+    public BukkitTask actionBarTask;
 
     public String name, waitingLobbyLocation, wName /*Needs to be str, as gson can't save World.*/;
     public int size;
@@ -44,6 +45,15 @@ public class Arena {
         this.name = name;
         this.size = size;
         this.stat = ArenaStatus.WAITING;
+    }
+    public void actionBarTask() {
+        actionBarTask = Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), () -> {
+            for (Team t : teams) {
+                for (Player p : t.tPlayers) {
+                    p.sendActionBar(Main.color("&eRight Click: &aGravity Shoot &7| &eLeft Click: &cNo Gravity Shoot"));
+                }
+            }
+        }, 0L, 20L);
     }
 //Countdown till start
     public void countdownTask() {
@@ -142,6 +152,7 @@ public class Arena {
             dropTimer = 10;
             arenaTask();
             dropTask();
+            actionBarTask();
 
         } catch (Exception e) {
             Bukkit.broadcast(Component.text("Hiba tortent (valszeg dög levente hibajabol)"));
@@ -165,6 +176,10 @@ public class Arena {
         if(dTask != null) {
             dTask.cancel();
             dTask = null;
+        }
+        if (actionBarTask != null) {
+            actionBarTask.cancel();
+            actionBarTask = null;
         }
         SheepMgr.rmSheeps(wrld);
     }

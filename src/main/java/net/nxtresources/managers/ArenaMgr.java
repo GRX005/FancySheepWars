@@ -1,5 +1,6 @@
 package net.nxtresources.managers;
 
+import net.kyori.adventure.text.Component;
 import net.nxtresources.Main;
 import net.nxtresources.enums.ArenaStatus;
 import net.nxtresources.enums.BoardType;
@@ -53,6 +54,7 @@ public class ArenaMgr {
     public static void leave(Player p) {
         for(Arena a : arenas) { //Beepitett if check az alabb definialt func-ban
             if (a.lobbyPlayers.remove(p)) {
+                p.sendActionBar(Component.empty());
                 BoardMgr.setBoard(p, new Board(BoardType.LOBBY));
                 if(LobbyMgr.getLobbyLocation() == null){
                     p.sendMessage(Main.color(MsgCache.get("MainLobbyNotSet")));
