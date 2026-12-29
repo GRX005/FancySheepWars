@@ -3,20 +3,14 @@ package net.nxtresources.sheeps.types;
 import net.nxtresources.Main;
 import net.nxtresources.enums.SheepType;
 import net.nxtresources.sheeps.FancySheep;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.Objects;
 
 import static net.nxtresources.managers.ItemMgr.healingSheep;
-import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 
 public class HealingSheep extends FancySheep {
 
@@ -61,16 +55,28 @@ public class HealingSheep extends FancySheep {
     @Override
     public void removeSh() {
         sheep.remove();
-        //remove from aliveSheeps map
-        aliveSheeps.values().removeIf(uuid -> uuid.equals(sheep.getUniqueId()));
     }
+
+    @Override
+    public void tick(int tick, Location location) {
+        final DyeColor dc = sheep.getColor();
+        if (tick >= 30 && tick < 50) {
+            if (tick % 10 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
+        }
+        else if (tick >= 50 && tick < 70) {
+            if (tick % 5 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
+        }
+        else if (tick >= 70) {
+            if (tick % 2 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
+        }
+    }
+
     @Override
     public void explode() {
         Bukkit.getScheduler().runTaskTimer(Main.getInstance(), expl -> {
             if(ticksRun>=max || sheep.isDead()) {
                 if (!sheep.isDead())
                     sheep.remove();
-                aliveSheeps.values().removeIf(uuid -> uuid.equals(sheep.getUniqueId()));
                 expl.cancel();
                 return;
             }
@@ -113,13 +119,6 @@ public class HealingSheep extends FancySheep {
                         .extra(0)
                         .spawn();
             }
-            // Gradually accelerating flash
-            if (ticksRun >= 2000) {
-                double progress = (double)(ticksRun - 2000) / (max - 2000);
-                int interval = (int)(200 - progress * 160); // 200 → 40
-                int phase = (ticksRun / Math.max(interval, 40)) % 2;
-                sheep.setColor(phase == 0 ? type.dyeColor() : org.bukkit.DyeColor.WHITE);
-            }
 
             // Soft glow at the sheep (center beacon)
             Particle.END_ROD.builder()
@@ -128,8 +127,9 @@ public class HealingSheep extends FancySheep {
                     .extra(0.005)
                     .spawn();
             for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 60, 2));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 1));
+                var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+                var newHp = Math.min(player.getHealth() + 0.1, maxHp);
+                player.setHealth(newHp);
                 Particle.HEART.builder()
                         .location(loc)
                         .count(3)

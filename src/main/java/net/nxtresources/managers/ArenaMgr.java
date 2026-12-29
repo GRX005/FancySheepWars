@@ -7,9 +7,6 @@ import net.nxtresources.enums.BoardType;
 import net.nxtresources.managers.scoreboard.Board;
 import net.nxtresources.managers.scoreboard.BoardMgr;
 import net.nxtresources.utils.MsgCache;
-import org.bukkit.GameRule;
-import org.bukkit.GameRules;
-import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 

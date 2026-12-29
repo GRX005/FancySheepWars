@@ -23,7 +23,7 @@ import static net.nxtresources.enums.TeamType.RED;
 public class Arena {
 
     public transient Set<Player> lobbyPlayers = new HashSet<>();
-    public static Set<Team> teams = new HashSet<>();
+    public transient Set<Team> teams = new HashSet<>();
     private final Set<String> REDsheepSpawns = new HashSet<>();
     private final Set<String> BLUEsheepSpawns = new HashSet<>();
     private final Set<String> REDteamSpawns = new HashSet<>();
@@ -106,7 +106,7 @@ public class Arena {
         },0L,20L);
     }
 
-    public static TeamType getTeam(Player pl) {
+    public TeamType getTeam(Player pl) {
         for(Team t : teams) {
             for(Player p : t.tPlayers) {
                 if(p == pl)

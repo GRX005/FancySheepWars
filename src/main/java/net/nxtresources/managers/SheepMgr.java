@@ -2,7 +2,6 @@ package net.nxtresources.managers;
 
 import net.nxtresources.Main;
 import net.nxtresources.enums.SheepType;
-import net.nxtresources.enums.TeamType;
 import net.nxtresources.sheeps.FancySheep;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -14,11 +13,12 @@ import org.bukkit.entity.Sheep;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 public class SheepMgr {
 
-    public static Map<TeamType, UUID> aliveSheeps = new HashMap<>();
     private static final double ORBIT_R = 0.02;
     private static final double ROT_SPEED = Math.toRadians(5); // ~0.08727 rad/tick
     private static final double BOB_SPEED = 0.1;

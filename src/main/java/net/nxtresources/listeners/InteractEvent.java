@@ -3,7 +3,6 @@ package net.nxtresources.listeners;
 import net.nxtresources.Main;
 import net.nxtresources.enums.SetupStep;
 import net.nxtresources.enums.SheepType;
-import net.nxtresources.managers.Arena;
 import net.nxtresources.managers.ArenaMgr;
 import net.nxtresources.managers.ItemMgr;
 import net.nxtresources.managers.SetupMgr;
@@ -11,7 +10,10 @@ import net.nxtresources.menus.ArenaSelectorGui;
 import net.nxtresources.sheeps.FancySheep;
 import net.nxtresources.utils.MsgCache;
 import net.nxtresources.utils.Utils;
-import org.bukkit.*;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -25,7 +27,6 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Map;
 
 import static net.nxtresources.managers.ItemMgr.saveAndExit;
-import static net.nxtresources.managers.SheepMgr.aliveSheeps;
 import static org.bukkit.Material.PLAYER_HEAD;
 
 public class InteractEvent implements Listener {
@@ -50,7 +51,6 @@ public class InteractEvent implements Listener {
             SheepType type = SheepType.valueOf(key);
             FancySheep sheep = FancySheep.create(type, player);
             sheep.shoot(action.isRightClick());
-            aliveSheeps.put(Arena.getTeam(player), sheep.sheep.getUniqueId());
             player.playSound(
                     player.getLocation(),
                     Sound.ENTITY_SHEEP_AMBIENT, // or another sheep-related sound
