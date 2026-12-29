@@ -34,21 +34,18 @@ public class HealingSheep extends FancySheep {
         Particle.HAPPY_VILLAGER.builder()
                 .location(tail)
                 .count(4)
-                .offset(0.15, 0.15, 0.15)
-                .extra(0.02)
+                .offset(0.15, 0.15, 0.15).speed(0.02)
                 .spawn();
 
         Particle.HEART.builder()
                 .location(tail.clone().add(dir.clone().multiply(-0.4)))
-                .offset(0.2, 0.2, 0.2)
-                .extra(0)
+                .offset(0.2, 0.2, 0.2).speed(0)
                 .spawn();
 
         if (sheep.getTicksLived() % 4 == 0)
             Particle.END_ROD.builder()
                     .location(tail)
-                    .offset(0.1, 0.1, 0.1)
-                    .extra(0.01)
+                    .offset(0.1, 0.1, 0.1).speed(0.01)
                     .spawn();
     }
 
@@ -72,7 +69,7 @@ public class HealingSheep extends FancySheep {
     }
 
     @Override
-    public void explode() {
+    public void action() {
         Bukkit.getScheduler().runTaskTimer(Main.getInstance(), expl -> {
             if(ticksRun>=max || sheep.isDead()) {
                 if (!sheep.isDead())
@@ -95,8 +92,7 @@ public class HealingSheep extends FancySheep {
             for (double a : new double[]{angle1, angle2}) {
                 Particle.HAPPY_VILLAGER.builder()
                         .location(loc.clone().add(Math.cos(a) * radius, 0.2, Math.sin(a) * radius))
-                        .offset(0.1, 0.05, 0.1)
-                        .extra(0)
+                        .offset(0.1, 0.05, 0.1).speed(0)
                         .spawn();
             }
 
@@ -105,8 +101,7 @@ public class HealingSheep extends FancySheep {
                 double r = Math.random() * radius;
                 double a = Math.random() * 2 * Math.PI;
                 Particle.COMPOSTER.builder()
-                        .location(loc.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r))
-                        .extra(0.04)
+                        .location(loc.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r)).speed(0.04)
                         .spawn();
             }
 
@@ -115,16 +110,14 @@ public class HealingSheep extends FancySheep {
                 double r = Math.random() * (radius * 0.6);
                 double a = Math.random() * 2 * Math.PI;
                 Particle.HEART.builder()
-                        .location(loc.clone().add(Math.cos(a) * r, 0.5, Math.sin(a) * r))
-                        .extra(0)
+                        .location(loc.clone().add(Math.cos(a) * r, 0.5, Math.sin(a) * r)).speed(0)
                         .spawn();
             }
 
             // Soft glow at the sheep (center beacon)
             Particle.END_ROD.builder()
                     .location(loc.clone().add(0, 0.8, 0))
-                    .offset(0.15, 0.3, 0.15)
-                    .extra(0.005)
+                    .offset(0.15, 0.3, 0.15).speed(0.005)
                     .spawn();
             for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
                 var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
@@ -133,8 +126,7 @@ public class HealingSheep extends FancySheep {
                 Particle.HEART.builder()
                         .location(loc)
                         .count(3)
-                        .offset(2, 2, 2)
-                        .extra(1)
+                        .offset(2, 2, 2).speed(1)
                         .receivers(player)
                         .spawn();
             }

@@ -57,8 +57,7 @@ public abstract class FancySheep {
         Particle.SMOKE.builder()
                 .location(loc)
                 .count(3)
-                .offset(0.02, 0.02, 0.02)
-                .extra(0.005)
+                .offset(0.02, 0.02, 0.02).speed(0.005)
                 .spawn();
 
         wrld.spawn(loc, Sheep.class, sh -> {
@@ -110,13 +109,13 @@ public abstract class FancySheep {
                 if (nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()) {
                     task.cancel();
                     sh.setVelocity(new Vector());
-                    explode();
+                    action();
                 }
             }, 0L, 1L);
         });
     }
 
-    public abstract void explode();
+    public abstract void action();
     public abstract void give();
     public abstract void trail(Location shLoc, World shWrld, Vector shVel);
     public void customize() {
