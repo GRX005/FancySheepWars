@@ -92,7 +92,7 @@ Arena:
       LobbySpawn: '&eLobby spawn'
       RedTeamSpawn: '&eRed team spawn'
       BlueTeamSpawn: '&eBlue team spawn'
-      SheepsSpawns: '&eSheepsSpawns'
+      SheepsSpawns: '&eSheep spawns'
 
 Guis:
   ArenaSelector:
