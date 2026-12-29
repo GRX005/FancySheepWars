@@ -46,8 +46,7 @@ public class Utils {
 
         final Particle.DustTransition dustData = new Particle.DustTransition(color1, color2, 1.5f);
         final double spacing = 0.30;
-        var dust = Particle.DUST_COLOR_TRANSITION.builder()
-                .extra(0)
+        var dust = Particle.DUST_COLOR_TRANSITION.builder().speed(0)
                 //.force(false)
                 .data(dustData);
         var wrld = location1.getWorld();
@@ -88,7 +87,7 @@ public class Utils {
     }
 
     public static BukkitTask drawPoint(Location location, Color color1, Color color2, UUID uuid) {
-        var dust = Particle.DUST_COLOR_TRANSITION.builder().extra(0).colorTransition(color1, color2);
+        var dust = Particle.DUST_COLOR_TRANSITION.builder().speed(0).colorTransition(color1, color2);
         BukkitTask task = Bukkit.getScheduler().runTaskTimerAsynchronously(Main.getInstance(), () -> dust.location(location).spawn(), 0L, 5L);
         drawPointTasks.put(uuid, task);
         return task;
