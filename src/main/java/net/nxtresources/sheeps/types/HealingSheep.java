@@ -1,9 +1,12 @@
 package net.nxtresources.sheeps.types;
 
-import net.nxtresources.Main;
 import net.nxtresources.enums.SheepType;
 import net.nxtresources.sheeps.FancySheep;
-import org.bukkit.*;
+import net.nxtresources.sheeps.IStationarySheep;
+import org.bukkit.DyeColor;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
@@ -12,12 +15,20 @@ import java.util.Objects;
 
 import static net.nxtresources.managers.ItemMgr.healingSheep;
 
-public class HealingSheep extends FancySheep {
+public class HealingSheep extends FancySheep implements IStationarySheep {
 
-    int max = 4000;
-    int ticksRun = 0;
     public HealingSheep(Player owner) {
         super(SheepType.HEALING, owner);
+    }
+
+    @Override
+    public int maxTicks() {
+        return 400;
+    }
+
+    @Override
+    public double radius() {
+        return 4.0;
     }
 
     @Override
@@ -48,14 +59,14 @@ public class HealingSheep extends FancySheep {
                     .offset(0.1, 0.1, 0.1).speed(0.01)
                     .spawn();
     }
-
+//TODO Effect Lesz
     @Override
-    public void removeSh() {
+    public void removeSh(Location loc) {
         sheep.remove();
     }
 
     @Override
-    public void tick(int tick, Location location) {
+    public void flightTick(int tick, Location location) {
         final DyeColor dc = sheep.getColor();
         if (tick >= 30 && tick < 50) {
             if (tick % 10 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
@@ -69,68 +80,57 @@ public class HealingSheep extends FancySheep {
     }
 
     @Override
-    public void action() {
-        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), expl -> {
-            if(ticksRun>=max || sheep.isDead()) {
-                if (!sheep.isDead())
-                    sheep.remove();
-                expl.cancel();
-                return;
-            }
-
-            var loc = sheep.getLocation();
-
-            //else location = loc.clone();
-            final World world = loc.getWorld();
-
-            double radius = 4.0;
-            int tick = sheep.getTicksLived();
-
-            // Rotating ring of green sparkles at ground level
-            double angle1 = (tick % 40) / 40.0 * 2 * Math.PI;
-            double angle2 = angle1 + Math.PI; // opposite side for symmetry
-            for (double a : new double[]{angle1, angle2}) {
-                Particle.HAPPY_VILLAGER.builder()
-                        .location(loc.clone().add(Math.cos(a) * radius, 0.2, Math.sin(a) * radius))
-                        .offset(0.1, 0.05, 0.1).speed(0)
-                        .spawn();
-            }
-
-            // Gentle upward particles scattered inside the ring
-            if (tick % 3 == 0) {
-                double r = Math.random() * radius;
-                double a = Math.random() * 2 * Math.PI;
-                Particle.COMPOSTER.builder()
-                        .location(loc.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r)).speed(0.04)
-                        .spawn();
-            }
-
-            // Rising hearts inside the aura
-            if (tick % 10 == 0) {
-                double r = Math.random() * (radius * 0.6);
-                double a = Math.random() * 2 * Math.PI;
-                Particle.HEART.builder()
-                        .location(loc.clone().add(Math.cos(a) * r, 0.5, Math.sin(a) * r)).speed(0)
-                        .spawn();
-            }
-
-            // Soft glow at the sheep (center beacon)
-            Particle.END_ROD.builder()
-                    .location(loc.clone().add(0, 0.8, 0))
-                    .offset(0.15, 0.3, 0.15).speed(0.005)
+    public void stationaryTick(Location loc) {
+        double radius = radius();
+        int tick = sheep.getTicksLived();
+//TODO Implement blinking before disappear
+        // Rotating ring of green sparkles at ground level
+        double angle1 = (tick % 40) / 40.0 * 2 * Math.PI;
+        double angle2 = angle1 + Math.PI; // opposite side for symmetry
+        for (double a : new double[]{angle1, angle2}) {
+            Particle.HAPPY_VILLAGER.builder()
+                    .location(loc.clone().add(Math.cos(a) * radius, 0.2, Math.sin(a) * radius))
+                    .offset(0.1, 0.05, 0.1).speed(0)
                     .spawn();
-            for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
-                var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
-                var newHp = Math.min(player.getHealth() + 0.1, maxHp);
-                player.setHealth(newHp);
-                Particle.HEART.builder()
-                        .location(loc)
-                        .count(3)
-                        .offset(2, 2, 2).speed(1)
-                        .receivers(player)
-                        .spawn();
-            }
-            ticksRun += 10;
-        }, 0L, 1L);
+        }
+
+        // Gentle upward particles scattered inside the ring
+        if (tick % 3 == 0) {
+            double r = Math.random() * radius;
+            double a = Math.random() * 2 * Math.PI;
+            Particle.COMPOSTER.builder()
+                    .location(loc.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r)).speed(0.04)
+                    .spawn();
+        }
+
+        // Rising hearts inside the aura
+        if (tick % 10 == 0) {
+            double r = Math.random() * (radius * 0.6);
+            double a = Math.random() * 2 * Math.PI;
+            Particle.HEART.builder()
+                    .location(loc.clone().add(Math.cos(a) * r, 0.5, Math.sin(a) * r)).speed(0)
+                    .spawn();
+        }
+
+        // Soft glow at the sheep (center beacon)
+        Particle.END_ROD.builder()
+                .location(loc.clone().add(0, 0.8, 0))
+                .offset(0.15, 0.3, 0.15).speed(0.005)
+                .spawn();
+
+        final World world = loc.getWorld();
+        for (Player player : world.getNearbyPlayers(loc, radius, radius, radius)) {
+            var maxHp = Objects.requireNonNull(player.getAttribute(Attribute.MAX_HEALTH)).getValue();
+            var newHp = Math.min(player.getHealth() + 0.1, maxHp);
+            player.setHealth(newHp);
+            Particle.HEART.builder()
+                    .location(loc)
+                    .count(3)
+                    .offset(2, 2, 2).speed(1)
+                    .receivers(player)
+                    .spawn();
+        }
     }
+
+
 }

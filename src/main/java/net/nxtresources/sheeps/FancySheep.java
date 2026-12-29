@@ -14,7 +14,7 @@ import org.bukkit.entity.Sheep;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
-public abstract class FancySheep {
+public abstract class FancySheep implements IActionSheep {
 
 
     /*
@@ -35,6 +35,10 @@ public abstract class FancySheep {
         this.type = type;
         this.owner=owner;
     }
+    @Override
+    public FancySheep getSheep() {
+        return this;
+    }
 
     public static FancySheep create(SheepType type, Player owner) {
         return switch (type) {
@@ -46,21 +50,22 @@ public abstract class FancySheep {
 //TODO Read papper particle docs, use ParticleBuilder for explosion and other effects : K
 
     public void shoot(boolean gravity) {
-        var loc = owner.getLocation().add(0, 1.8, 0);
+        var sheepSpawnLoc = owner.getLocation().add(0, 1.8, 0);
 
         double initialSpeed = gravity ? speed * 3.0 : speed;
-        var vel = loc.getDirection().multiply(initialSpeed);
+        var sheepVel = sheepSpawnLoc.getDirection().multiply(initialSpeed);
 
-        loc.add(loc.getDirection().multiply(1.5));
-        var wrld = loc.getWorld();
+        sheepSpawnLoc.add(sheepSpawnLoc.getDirection().multiply(1.5));
+        var wrld = sheepSpawnLoc.getWorld();
 
         Particle.SMOKE.builder()
-                .location(loc)
+                .location(sheepSpawnLoc)
                 .count(3)
                 .offset(0.02, 0.02, 0.02).speed(0.005)
                 .spawn();
 
-        wrld.spawn(loc, Sheep.class, sh -> {
+        sheepSpawnLoc.setPitch(0);
+        wrld.spawn(sheepSpawnLoc, Sheep.class, sh -> {
             sheep = sh;
             customize();
             sh.getPersistentDataContainer().set(Main.shKey, PersistentDataType.STRING, type.name());
@@ -78,7 +83,7 @@ public abstract class FancySheep {
 
                 if (++t[0] > 80) {
                     task.cancel();
-                    removeSh();
+                    removeSh(sh.getLocation());
                     return;
                 }
 
@@ -91,31 +96,30 @@ public abstract class FancySheep {
                         // 2. FÁZIS (A 7. tick után): Beindul a gravitáció és lelassul normál sebességre
                         if (!transitioned[0]) {
                             //visszaállítjuk a normál 'speed' értékre
-                            vel.multiply(0.3);
+                            sheepVel.multiply(0.3);
                             transitioned[0] = true;
                         }
 
-                        vel.setY(vel.getY() - 0.06);
-                        vel.setX(vel.getX() * 0.98);
-                        vel.setZ(vel.getZ() * 0.98);
+                        sheepVel.setY(sheepVel.getY() - 0.06);
+                        sheepVel.setX(sheepVel.getX() * 0.98);
+                        sheepVel.setZ(sheepVel.getZ() * 0.98);
                     }
                 }
-                sh.setVelocity(vel);
+                sh.setVelocity(sheepVel);
 
                 var shLoc = sh.getLocation();
                 trail(shLoc, shLoc.getWorld(), sh.getVelocity());
-                tick(t[0], shLoc);
+                flightTick(t[0], shLoc);
 
                 if (nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()) {
                     task.cancel();
                     sh.setVelocity(new Vector());
-                    action();
+                    onAction(sheepSpawnLoc);
                 }
             }, 0L, 1L);
         });
     }
 
-    public abstract void action();
     public abstract void give();
     public abstract void trail(Location shLoc, World shWrld, Vector shVel);
     public void customize() {
@@ -126,7 +130,7 @@ public abstract class FancySheep {
         sheep.setCollidable(false);
     }
 //Like a TNT, ticking before exploding.
-    public void tick(int tick, Location loc) {}
+    public void flightTick(int tick, Location loc) {}
 
-    public abstract void removeSh();
+    public abstract void removeSh(Location loc);
 }

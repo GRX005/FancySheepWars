@@ -2,13 +2,14 @@ package net.nxtresources.sheeps.types;
 
 import net.nxtresources.enums.SheepType;
 import net.nxtresources.sheeps.FancySheep;
+import net.nxtresources.sheeps.IExplodableSheep;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import static net.nxtresources.managers.ItemMgr.explSheep;
 
-public class ExplSheep extends FancySheep {
+public class ExplSheep extends FancySheep implements IExplodableSheep {
 
     public ExplSheep(Player owner) {
         super(SheepType.EXPLOSIVE, owner);
@@ -57,7 +58,7 @@ public class ExplSheep extends FancySheep {
     }
 
     @Override
-    public void tick(int tick, Location location) {
+    public void flightTick(int tick, Location location) {
         final DyeColor dc = sheep.getColor();
         if (tick >= 30 && tick < 50) {
             if (tick % 10 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
@@ -71,12 +72,12 @@ public class ExplSheep extends FancySheep {
     }
 
     @Override
-    public void removeSh() {
-        action();
+    public void removeSh(Location loc) {
+        onExplode(loc);
     }
 
     @Override
-    public void action() {
+    public void onExplode(Location loc) {
         sheep.remove();
         sheep.getLocation().createExplosion(sheep,4F, false);
         //world.spawnParticle(Particle.EXPLOSION, shLoc, 1); //NOT NEEDED SEE EVENT CANCEL OR NOT?
@@ -89,7 +90,7 @@ public class ExplSheep extends FancySheep {
                 .count(3)
                 .offset(0.5, 0.5, 0.5)
                 .spawn();
-                //world.spawnParticle(Particle.EXPLOSION_EMITTER, shLoc, 1, 0, 0, 0, 0);
+        //world.spawnParticle(Particle.EXPLOSION_EMITTER, shLoc, 1, 0, 0, 0, 0);
 
         // Fire burst outward
         //Particle.EXPLOSION_EMITTER.builder().location(shLoc).count(1).receivers(85, true).force(true).spawn();
@@ -130,5 +131,4 @@ public class ExplSheep extends FancySheep {
         // Sound to match
         world.playSound(shLoc, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.9f);
     }
-
 }
