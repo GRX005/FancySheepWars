@@ -89,15 +89,15 @@ public class Arena {
         dTask = Bukkit.getScheduler().runTaskTimer(Main.getInstance(), () -> {
             dropTimer--;
             if(dropTimer == 0L) {
-                var redAvailable = SheepMgr.getFreeSheepSpawns(getRedSheepSpawns());
-                var blueAvailable = SheepMgr.getFreeSheepSpawns(getBlueSheepSpawns());
+                var redAvailable = SheepSpawnMgr.getFreeSheepSpawns(getRedSheepSpawns());
+                var blueAvailable = SheepSpawnMgr.getFreeSheepSpawns(getBlueSheepSpawns());
                 if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
                     var redLoc = redAvailable.get(r.nextInt(redAvailable.size()));
                     var blueLoc = blueAvailable.get(r.nextInt(blueAvailable.size()));
                     var redSheep = sheeps.get(r.nextInt(sheeps.size()));
                     var blueSheep = sheeps.get(r.nextInt(sheeps.size()));
-                    SheepMgr.spawnSheep(redLoc, redSheep);
-                    SheepMgr.spawnSheep(blueLoc, blueSheep);
+                    SheepSpawnMgr.spawnSheep(redLoc, redSheep);
+                    SheepSpawnMgr.spawnSheep(blueLoc, blueSheep);
                 }
                 dropTimer = 10;
             }
@@ -180,7 +180,7 @@ public class Arena {
             actionBarTask.cancel();
             actionBarTask = null;
         }
-        SheepMgr.rmSheeps(wrld);
+        SheepSpawnMgr.rmSheeps(wrld);
     }
 //2 teams in 1 arena
     public static final class Team {

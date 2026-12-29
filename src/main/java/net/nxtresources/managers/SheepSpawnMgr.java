@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class SheepMgr {
+public class SheepSpawnMgr {
 
     private static final double ORBIT_R = 0.02;
     private static final double ROT_SPEED = Math.toRadians(5); // ~0.08727 rad/tick
