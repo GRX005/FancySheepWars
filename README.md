@@ -1,4 +1,4 @@
-![image](https://github.com/user-attachments/assets/c03919e0-ed93-4c8c-b517-48746613190c)
+![image](https://github.com/user-attachments/assets/3339e861-e7cc-42ac-987f-898e010ab3a3)
 
 # <p align="center">FancySheepWars</p>
 
