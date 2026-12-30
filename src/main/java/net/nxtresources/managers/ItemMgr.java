@@ -77,12 +77,6 @@ public class ItemMgr {
             .setAmount(1)
             .setPD(Main.itemData, "SetBlueSheep")
             .build();
-    public static ItemStack back = new ItemBuilder(Material.REDSTONE)
-            .setDisplayName(Main.color(MsgCache.get("Items.Back.name")))
-            .setLore(ssLore.stream().map(Main::color).toArray(Component[]::new))
-            .setAmount(1)
-            .setPD(Main.itemData, "Back")
-            .build();
 
     //default items
     public static ItemStack leaveArena = new ItemBuilder(Material.BARRIER)
@@ -101,16 +95,6 @@ public class ItemMgr {
             .setDisplayName(Main.color(MsgCache.get("Items.Sheeps.Healing.name")))
             .setPD(Main.shKey, "HEALING")
             .setSkin("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYzZmNzk3ZDRiN2U3YzcyMWY2ZGYzMTM2ODdiOWY5N2I4MTk1MGVmMWZjOGVmNDk5ODdjZmNmZDA5MTkxYTM0NyJ9fX0=", "")
-            .build();
-    public static ItemStack earthquakeSheep = new ItemBuilder(Material.PLAYER_HEAD)
-            .setDisplayName(Main.color(MsgCache.get("Items.Sheeps.Earthquake.name")))
-            .setPD(Main.shKey, "EARTHQUAKE")
-            .setSkin("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWFjZjE1N2YyZDVhODc0ZDk1OTdhNjIxZjg0OGM5M2NlOWE4ODAxMTdmODMwMjVjYTZhZGFmNjY2MGQzNTIxZiJ9fX0=", "")
-            .build();
-    public static ItemStack blackHoleSheep = new ItemBuilder(Material.PLAYER_HEAD)
-            .setDisplayName(Main.color(MsgCache.get("Items.Sheeps.BlackHole.name")))
-            .setPD(Main.shKey, "BLACK_HOLE")
-            .setSkin("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWFlNDJkOWRhZGMzMzNmYTFlZjM5MzczNjQzZjRkOTdjNjRiZjZkMDM0NDFiN2M5MjhlNzE1MTE4MTk5MjQ1In19fQ==", "")
             .build();
 
 }

@@ -9,10 +9,14 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.craftbukkit.entity.CraftEntity;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+
+import java.util.function.Predicate;
 
 public abstract class FancySheep implements IActionSheep {
 
@@ -47,7 +51,9 @@ public abstract class FancySheep implements IActionSheep {
         };
     }
 
-//TODO Read papper particle docs, use ParticleBuilder for explosion and other effects : K
+    private static final double GRAVITY_POWER = 3.0;
+    private static final double GRAVITY_LIFT = 0.5;
+    private static final int GRAVITY_TRAIL_TICKS = 20;
 
     public void shoot(boolean gravity) {
         var sheepSpawnLoc = owner.getLocation().add(0, 1.8, 0);
@@ -67,13 +73,29 @@ public abstract class FancySheep implements IActionSheep {
         sheepSpawnLoc.setPitch(0);
         wrld.spawn(sheepSpawnLoc, Sheep.class, sh -> {
             sheep = sh;
-            customize();
+            customize(); // must not call setAI(false), or vanilla physics stops
             sh.getPersistentDataContainer().set(Main.shKey, PersistentDataType.STRING, type.name());
 
             final var nmsSh = ((CraftEntity) sh).getHandle();
-            final int[] t = {0};
 
-            final boolean[] transitioned = {false};
+            // No wandering or entity pushing in flight, but physics still runs
+            final boolean wasAware = sh.isAware();
+            final boolean wasCollidable = sh.isCollidable();
+            sh.setAware(false);
+            sh.setCollidable(false);
+
+            // Gravity shot: ONE impulse, never touched again
+            if (gravity) {
+                sh.setVelocity(owner.getEyeLocation().getDirection()
+                        .multiply(GRAVITY_POWER)
+                        .add(new Vector(0, GRAVITY_LIFT, 0)));
+            }
+
+            final double half = sh.getHeight() / 2;
+            final int maxTicks = gravity ? 160 : 80;
+            final int[] t = {0};
+            final Location[] prev = {sheepSpawnLoc.clone().add(0, half, 0)};
+            final Predicate<Entity> target = e -> e instanceof Player p && !p.equals(owner);
 
             Bukkit.getScheduler().runTaskTimer(Main.getInstance(), task -> {
                 if (!sh.isValid()) {
@@ -81,40 +103,45 @@ public abstract class FancySheep implements IActionSheep {
                     return;
                 }
 
-                if (++t[0] > 80) {
+                if (++t[0] > maxTicks) {
                     task.cancel();
                     removeSh(sh.getLocation());
                     return;
                 }
 
-                // --- KÉTFAZISÚ GRAVITÁCIÓS FIZIKA ---
-                if (gravity) {
-                    if (t[0] <= 7) {
-                        // 1. FÁZIS (Első 7 tick / ~0.35 mp):
-                        // A 'vel' vektor változatlan marad. Teljesen egyenesen repül 3x sebességgel.
-                    } else {
-                        // 2. FÁZIS (A 7. tick után): Beindul a gravitáció és lelassul normál sebességre
-                        if (!transitioned[0]) {
-                            //visszaállítjuk a normál 'speed' értékre
-                            sheepVel.multiply(0.3);
-                            transitioned[0] = true;
-                        }
+                // Only the straight shot keeps a forced velocity
+                if (!gravity) sh.setVelocity(sheepVel);
+                sh.setFallDistance(0); // high shots would die from fall damage
 
-                        sheepVel.setY(sheepVel.getY() - 0.06);
-                        sheepVel.setX(sheepVel.getX() * 0.98);
-                        sheepVel.setZ(sheepVel.getZ() * 0.98);
-                    }
+                final var shLoc = sh.getLocation();
+                if (!gravity || t[0] <= GRAVITY_TRAIL_TICKS) {
+                    trail(shLoc, shLoc.getWorld(), sh.getVelocity());
                 }
-                sh.setVelocity(sheepVel);
-
-                var shLoc = sh.getLocation();
-                trail(shLoc, shLoc.getWorld(), sh.getVelocity());
                 flightTick(t[0], shLoc);
 
-                if (nmsSh.horizontalCollision || nmsSh.verticalCollision || !wrld.getNearbyEntities(sh.getBoundingBox(), e -> e instanceof Player p && !p.equals(owner)).isEmpty()) {
+                // At 3 blocks/tick it can skip past players, so check the whole path
+                final Location now = shLoc.clone().add(0, half, 0);
+                final Vector step = now.toVector().subtract(prev[0].toVector());
+                final double dist = step.length();
+                final RayTraceResult swept = dist > 0.01
+                        ? wrld.rayTraceEntities(prev[0], step, dist, 0.45, target)
+                        : null;
+                prev[0] = now;
+
+                final boolean hitPlayer = swept != null
+                        || !wrld.getNearbyEntities(sh.getBoundingBox(), target).isEmpty();
+
+                if (nmsSh.horizontalCollision || nmsSh.verticalCollision || hitPlayer) {
                     task.cancel();
+                    if (swept != null) {
+                        sh.teleport(swept.getHitPosition().toLocation(wrld)
+                                .subtract(0, half, 0)
+                                .setDirection(shLoc.getDirection()));
+                    }
                     sh.setVelocity(new Vector());
-                    onAction(sheepSpawnLoc);
+                    sh.setAware(wasAware);
+                    sh.setCollidable(wasCollidable);
+                    onAction(sh.getLocation());
                 }
             }, 0L, 1L);
         });

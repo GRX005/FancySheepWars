@@ -29,7 +29,7 @@ public class ExplSheep extends FancySheep implements IExplodableSheep {
 //    }
 
     @Override
-    public  void trail(Location shLoc, World shWrld, Vector shVel) {
+    public void trail(Location shLoc, World shWrld, Vector shVel) {
         Vector dir = shVel.clone().normalize();
         Vector back = dir.clone().multiply(-1.0).subtract(shVel);
         Location tail = shLoc.clone().add(back.getX(), 0.3 + back.getY(), back.getZ());
@@ -79,14 +79,13 @@ public class ExplSheep extends FancySheep implements IExplodableSheep {
     @Override
     public void onExplode(Location loc) {
         sheep.remove();
-        sheep.getLocation().createExplosion(sheep,4F, false);
+        loc.createExplosion(sheep,4F, false);
         //world.spawnParticle(Particle.EXPLOSION, shLoc, 1); //NOT NEEDED SEE EVENT CANCEL OR NOT?
         //world.playSound(shLoc, Sound.ENTITY_GENERIC_EXPLODE, 4F,0.7F); //In MC pitch is random betw: 0.56-0.84
         var world = sheep.getWorld();
-        var shLoc = sheep.getLocation();
         //world.spawnParticle(Particle.EXPLOSION, shLoc, 1, , 0);
         Particle.EXPLOSION.builder()
-                .location(shLoc)
+                .location(loc)
                 .count(3)
                 .offset(0.5, 0.5, 0.5)
                 .spawn();
@@ -96,39 +95,39 @@ public class ExplSheep extends FancySheep implements IExplodableSheep {
         //Particle.EXPLOSION_EMITTER.builder().location(shLoc).count(1).receivers(85, true).force(true).spawn();
 // Flames
         Particle.FLAME.builder()
-                .location(shLoc)
+                .location(loc)
                 .offset(0.3, 0.3, 0.3)
                 .count(40).speed(0.15)
                 .spawn();
 
 // Lava
         Particle.LAVA.builder()
-                .location(shLoc)
+                .location(loc)
                 .offset(0.5, 0.5, 0.5)
                 .count(15).speed(0.00)
                 .spawn();
 
 // Smoke mushroom cloud — rises up
         Particle.LARGE_SMOKE.builder()
-                .location(shLoc.clone().add(0, 1, 0))
+                .location(loc.clone().add(0, 1, 0))
                 .offset(0.6, 0.4, 0.6)
                 .count(45).speed(0.05)
                 .spawn();
 
         Particle.SMOKE.builder()
-                .location(shLoc)
+                .location(loc)
                 .offset(1.0, 0.3, 1.0)
                 .count(40).speed(0.08)
                 .spawn();
 
 // Debris / sparks flying out
         Particle.FIREWORK.builder()
-                .location(shLoc)
+                .location(loc)
                 .offset(0.2, 0.2, 0.2)
                 .count(20).speed(0.2)
                 .spawn();
 
         // Sound to match
-        world.playSound(shLoc, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.9f);
+        world.playSound(loc, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.9f);
     }
 }
