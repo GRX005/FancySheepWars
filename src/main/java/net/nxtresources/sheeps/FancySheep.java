@@ -4,10 +4,7 @@ import net.nxtresources.Main;
 import net.nxtresources.enums.SheepType;
 import net.nxtresources.sheeps.types.ExplSheep;
 import net.nxtresources.sheeps.types.HealingSheep;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -73,16 +70,10 @@ public abstract class FancySheep implements IActionSheep {
         sheepSpawnLoc.setPitch(0);
         wrld.spawn(sheepSpawnLoc, Sheep.class, sh -> {
             sheep = sh;
-            customize(); // must not call setAI(false), or vanilla physics stops
+            customize();
             sh.getPersistentDataContainer().set(Main.shKey, PersistentDataType.STRING, type.name());
 
             final var nmsSh = ((CraftEntity) sh).getHandle();
-
-            // No wandering or entity pushing in flight, but physics still runs
-            final boolean wasAware = sh.isAware();
-            final boolean wasCollidable = sh.isCollidable();
-            sh.setAware(false);
-            sh.setCollidable(false);
 
             // Gravity shot: ONE impulse, never touched again
             if (gravity) {
@@ -92,10 +83,11 @@ public abstract class FancySheep implements IActionSheep {
             }
 
             final double half = sh.getHeight() / 2;
-            final int maxTicks = gravity ? 160 : 80;
+            final int maxTicks =  80;
             final int[] t = {0};
             final Location[] prev = {sheepSpawnLoc.clone().add(0, half, 0)};
-            final Predicate<Entity> target = e -> e instanceof Player p && !p.equals(owner);
+            final Predicate<Entity> target = e -> e instanceof Player p
+                    && !p.equals(owner) && p.getGameMode() != GameMode.SPECTATOR;
 
             Bukkit.getScheduler().runTaskTimer(Main.getInstance(), task -> {
                 if (!sh.isValid()) {
@@ -109,38 +101,37 @@ public abstract class FancySheep implements IActionSheep {
                     return;
                 }
 
-                // Only the straight shot keeps a forced velocity
                 if (!gravity) sh.setVelocity(sheepVel);
-                sh.setFallDistance(0); // high shots would die from fall damage
+                sh.setFallDistance(0);
 
                 final var shLoc = sh.getLocation();
                 if (!gravity || t[0] <= GRAVITY_TRAIL_TICKS) {
                     trail(shLoc, shLoc.getWorld(), sh.getVelocity());
                 }
-                flightTick(t[0], shLoc);
+                flightTick(t[0]);
 
-                // At 3 blocks/tick it can skip past players, so check the whole path
+                // Players: sweep the whole path since last tick
+                final Location from = prev[0];
                 final Location now = shLoc.clone().add(0, half, 0);
-                final Vector step = now.toVector().subtract(prev[0].toVector());
-                final double dist = step.length();
-                final RayTraceResult swept = dist > 0.01
-                        ? wrld.rayTraceEntities(prev[0], step, dist, 0.45, target)
-                        : null;
                 prev[0] = now;
 
-                final boolean hitPlayer = swept != null
-                        || !wrld.getNearbyEntities(sh.getBoundingBox(), target).isEmpty();
+                final Vector step = now.toVector().subtract(from.toVector());
+                final double dist = step.length();
+                if (dist == 0) step.setY(-1); // a zero direction would throw
 
-                if (nmsSh.horizontalCollision || nmsSh.verticalCollision || hitPlayer) {
+                final RayTraceResult hit = wrld.rayTraceEntities(from, step, dist, half, target);
+
+                // Blocks: already computed by vanilla movement
+                if (hit != null || nmsSh.horizontalCollision || nmsSh.verticalCollision) {
                     task.cancel();
-                    if (swept != null) {
-                        sh.teleport(swept.getHitPosition().toLocation(wrld)
-                                .subtract(0, half, 0)
-                                .setDirection(shLoc.getDirection()));
+                    // Put the sheep where it touched the player, not up to 3 blocks past
+                    if (hit != null && hit.getHitPosition().distance(from.toVector()) < dist) {
+                        sh.teleport(hit.getHitPosition()
+                                .toLocation(wrld, shLoc.getYaw(), shLoc.getPitch())
+                                .subtract(0, half, 0));
                     }
                     sh.setVelocity(new Vector());
-                    sh.setAware(wasAware);
-                    sh.setCollidable(wasCollidable);
+                    //sh.setCollidable(wasCollidable);
                     onAction(sh.getLocation());
                 }
             }, 0L, 1L);
@@ -154,10 +145,23 @@ public abstract class FancySheep implements IActionSheep {
         sheep.setCustomNameVisible(true); //Name visible all the time, not just when entity in aim
         sheep.setColor(type.dyeColor());
         sheep.customName(type.displayName());
-        sheep.setCollidable(false);
+        //sheep.setCollidable(false);
     }
 //Like a TNT, ticking before exploding.
-    public void flightTick(int tick, Location loc) {}
+    public void flightTick(int tick) {}
+
+    protected void blink(int tick,DyeColor blinkColor) {
+        final DyeColor dc = sheep.getColor();
+        if (tick >= 30 && tick < 50) {
+            if (tick % 10 == 0) sheep.setColor(dc == this.type.dyeColor() ? blinkColor : this.type.dyeColor());
+        }
+        else if (tick >= 50 && tick < 70) {
+            if (tick % 5 == 0) sheep.setColor(dc == this.type.dyeColor() ? blinkColor : this.type.dyeColor());
+        }
+        else if (tick >= 70) {
+            if (tick % 2 == 0) sheep.setColor(dc == this.type.dyeColor() ? blinkColor : this.type.dyeColor());
+        }
+    }
 
     public abstract void removeSh(Location loc);
 }

@@ -13,20 +13,12 @@ public class ExplSheep extends FancySheep implements IExplodableSheep {
 
     public ExplSheep(Player owner) {
         super(SheepType.EXPLOSIVE, owner);
-        //speed=1.0;
     }
 
     @Override
     public void give() {
         owner.getInventory().addItem(explSheep);
     }
-
-//    @Override
-//    public void customize() {
-//        super.customize();
-//        sheep.setColor(DyeColor.RED);
-//        sheep.customName(Component.text("Explosive Sheep", NamedTextColor.RED));
-//    }
 
     @Override
     public void trail(Location shLoc, World shWrld, Vector shVel) {
@@ -58,17 +50,8 @@ public class ExplSheep extends FancySheep implements IExplodableSheep {
     }
 
     @Override
-    public void flightTick(int tick, Location location) {
-        final DyeColor dc = sheep.getColor();
-        if (tick >= 30 && tick < 50) {
-            if (tick % 10 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
-        }
-        else if (tick >= 50 && tick < 70) {
-            if (tick % 5 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
-        }
-        else if (tick >= 70) {
-            if (tick % 2 == 0) sheep.setColor(dc == DyeColor.RED ? DyeColor.WHITE : DyeColor.RED);
-        }
+    public void flightTick(int tick) {
+        blink(tick, DyeColor.WHITE);
     }
 
     @Override
@@ -80,19 +63,14 @@ public class ExplSheep extends FancySheep implements IExplodableSheep {
     public void onExplode(Location loc) {
         sheep.remove();
         loc.createExplosion(sheep,4F, false);
-        //world.spawnParticle(Particle.EXPLOSION, shLoc, 1); //NOT NEEDED SEE EVENT CANCEL OR NOT?
-        //world.playSound(shLoc, Sound.ENTITY_GENERIC_EXPLODE, 4F,0.7F); //In MC pitch is random betw: 0.56-0.84
         var world = sheep.getWorld();
-        //world.spawnParticle(Particle.EXPLOSION, shLoc, 1, , 0);
+
         Particle.EXPLOSION.builder()
                 .location(loc)
                 .count(3)
                 .offset(0.5, 0.5, 0.5)
                 .spawn();
-        //world.spawnParticle(Particle.EXPLOSION_EMITTER, shLoc, 1, 0, 0, 0, 0);
 
-        // Fire burst outward
-        //Particle.EXPLOSION_EMITTER.builder().location(shLoc).count(1).receivers(85, true).force(true).spawn();
 // Flames
         Particle.FLAME.builder()
                 .location(loc)

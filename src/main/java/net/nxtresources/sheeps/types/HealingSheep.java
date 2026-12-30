@@ -66,17 +66,8 @@ public class HealingSheep extends FancySheep implements IStationarySheep {
     }
 
     @Override
-    public void flightTick(int tick, Location location) {
-        final DyeColor dc = sheep.getColor();
-        if (tick >= 30 && tick < 50) {
-            if (tick % 10 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
-        }
-        else if (tick >= 50 && tick < 70) {
-            if (tick % 5 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
-        }
-        else if (tick >= 70) {
-            if (tick % 2 == 0) sheep.setColor(dc == DyeColor.PINK ? DyeColor.WHITE : DyeColor.PINK);
-        }
+    public void flightTick(int tick) {
+        blink(tick, DyeColor.WHITE);
     }
 
     @Override
