@@ -11,16 +11,16 @@ public class LobbyMgr {
 
     //for main lobby
     public static void setLobbyLocation(Location location) {
-        mainLobbyLocation = LocationMgr.set(location);
+        mainLobbyLocation = LocationMgr.toString(location);
     }
 
     public static Location getLobbyLocation() {
-        return LocationMgr.get(mainLobbyLocation);
+        return LocationMgr.toLoc(mainLobbyLocation);
     }
 
     public static void setMainLobby(Player player) {
         Location location = player.getLocation();
-        ConfigMgr.lobbyConfig.set("lobby", LocationMgr.set(location));
+        ConfigMgr.lobbyConfig.set("lobby", LocationMgr.toString(location));
         try {
             ConfigMgr.lobbyConfig.save(ConfigMgr.lobbyFile);
             setLobbyLocation(location);

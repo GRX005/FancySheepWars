@@ -6,7 +6,7 @@ import org.bukkit.World;
 
 public class LocationMgr {
 
-    public static String set(Location loc) {
+    public static String toString(Location loc) {
         if (loc == null || loc.getWorld() == null) return "";
         return loc.getWorld().getName()
                 + ";" + loc.getX() + ";" + loc.getY()
@@ -14,7 +14,7 @@ public class LocationMgr {
                 + ";" + loc.getPitch();
     }
 
-    public static Location get(String s) {
+    public static Location toLoc(String s) {
         if (s == null || s.isEmpty()) return null;
         String[] parts = s.split(";");
         if (parts.length < 6) return null;

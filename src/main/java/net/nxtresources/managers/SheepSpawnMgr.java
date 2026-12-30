@@ -7,91 +7,117 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.World;
+import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Sheep;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class SheepSpawnMgr {
+public final class SheepSpawnMgr {
 
     private static final double ORBIT_R = 0.02;
-    private static final double ROT_SPEED = Math.toRadians(5); // ~0.08727 rad/tick
+    private static final double ROT_SPEED = 5; // degrees per tick
     private static final double BOB_SPEED = 0.1;
     private static final double BOB_AMP = 0.2;
 
-    public static void spawnSheep(Location loc, SheepType type) {
-        var w = loc.getWorld();
-        Collection<Entity> nearby = w.getNearbyEntities(loc, 0.5, 1.0, 0.5);
-        for (Entity e : nearby) {
-            PersistentDataContainer data = e.getPersistentDataContainer();
-            if (data.has(Main.sheepKickupKey, PersistentDataType.STRING)) return;
-        }
+    private static final List<PickableSheep> SpawnedSheep = new ArrayList<>();
+    private static BukkitTask ticker;
 
-        Sheep sheep = w.spawn(loc, Sheep.class, s -> {
+    public static void spawnSheep(Location loc, SheepType type) {
+        if (isOccupied(loc)) return;
+
+        Sheep sheep = loc.getWorld().spawn(loc, Sheep.class, false, s -> {
             s.setAI(false);
             s.setGravity(false);
-            s.setCustomNameVisible(true);
+            s.setInvulnerable(true);
+            s.setPersistent(false); // don't save it, or it comes back frozen after a chunk unload
             s.setBaby();
             s.setAgeLock(true);
             s.setColor(type.dyeColor());
             s.customName(type.displayName());
+            s.setCustomNameVisible(true);
             s.getPersistentDataContainer().set(Main.sheepKickupKey, PersistentDataType.STRING, type.name());
         });
+        if (!sheep.isValid()) { // spawn cancelled or chunk not loaded
+            sheep.remove();
+            return;
+        }
 
-        final double cx = loc.getX(), cy = loc.getY() + BOB_AMP, cz = loc.getZ();
-        final double[] state = {0, 0};
-        final Location nl = new Location(w,0,0,0);
-        /*SHEEP ROTATING*/
-        Bukkit.getScheduler().runTaskTimer(Main.getInstance(), task -> {
-            if (!sheep.isValid()) {
-                task.cancel();
-                return;
-            }
-
-            double angle = (state[0] += ROT_SPEED);
-            double bob = (state[1] += BOB_SPEED);
-
-            nl.set(cx + ORBIT_R * Math.cos(angle), cy + Math.sin(bob) * BOB_AMP, cz + ORBIT_R * Math.sin(angle));
-            nl.setYaw((float) Math.toDegrees(-angle + Math.PI));
-            sheep.teleport(nl);
-
-            for (Player player : nl.getNearbyPlayers(0.5)) {
-                FancySheep fancy = FancySheep.create(type, player);
-                fancy.give();
-                sheep.getWorld().playSound(sheep.getLocation(), Sound.ENTITY_ITEM_PICKUP, 1F, 1F);
-                task.cancel();
-                sheep.remove();
-                break;
-            }
-        }, 0L, 1L);
+        SpawnedSheep.add(new PickableSheep(sheep, type, loc.clone()));
+        if (ticker == null) ticker = Bukkit.getScheduler().runTaskTimer(Main.getInstance(), SheepSpawnMgr::tick, 1L, 1L);
     }
 
     public static void rmSheeps(World w) {
-        for (Entity e : w.getEntitiesByClass(Sheep.class)) {
-            PersistentDataContainer data = e.getPersistentDataContainer();
-            if (data.has(Main.sheepKickupKey, PersistentDataType.STRING)) e.remove();
-            //etc
+        for (Sheep sheep : w.getEntitiesByClass(Sheep.class)) {
+            if (isPickup(sheep)) sheep.remove();
         }
     }
 
     public static List<Location> getFreeSheepSpawns(Collection<Location> locations) {
-        List<Location> free = new ArrayList<>();
-        for (Location loc : locations) {
-            var sheep = false;
-            for (Entity e : loc.getWorld().getNearbyEntities(loc, 0.5, 1.0, 0.5)) { //sync only
-                PersistentDataContainer data = e.getPersistentDataContainer();
-                if (data.has(Main.sheepKickupKey, PersistentDataType.STRING)) {
-                    sheep = true;
-                    break;
-                }
-            }
-            if (!sheep) free.add(loc);
-        }
+        List<Location> free = new ArrayList<>(locations);
+        free.removeIf(SheepSpawnMgr::isOccupied);
         return free;
+    }
+
+    public static boolean isPickup(Entity e) {
+        return e.getPersistentDataContainer().has(Main.sheepKickupKey, PersistentDataType.STRING);
+    }
+
+    private static boolean isOccupied(Location loc) {
+        for (PickableSheep p : SpawnedSheep) {
+            if (p.sheep.isValid() && p.sheep.getWorld().equals(loc.getWorld()) && p.spawnLoc.distanceSquared(loc) < 1) return true;
+        }
+        return false;
+    }
+
+    private static void tick() {
+        for (PickableSheep p : List.copyOf(SpawnedSheep)) { // copy, because give() may spawn or remove sheep
+            if (!p.sheep.isValid()) {
+                SpawnedSheep.remove(p);
+                continue;
+            }
+            p.animate();
+            if (p.age % 2 == 0) p.tryCollect();
+        }
+    }
+
+    private static final class PickableSheep {
+        final Sheep sheep;
+        final SheepType type;
+        final Location spawnLoc;
+        final net.minecraft.world.entity.Entity handle;
+        int age;
+
+        PickableSheep(Sheep sheep, SheepType type, Location spawnLoc) {
+            this.sheep = sheep;
+            this.type = type;
+            this.spawnLoc = spawnLoc;
+            this.handle = ((CraftEntity) sheep).getHandle();
+        }
+
+        void animate() {
+            double deg = ++age * ROT_SPEED % 360, rad = Math.toRadians(deg);
+            // Not teleport(): that fires an event and sends a packet to every viewer on each call
+            handle.snapTo(
+                    spawnLoc.getX() + ORBIT_R * Math.cos(rad),
+                    spawnLoc.getY() + BOB_AMP + BOB_AMP * Math.sin(age * BOB_SPEED),
+                    spawnLoc.getZ() + ORBIT_R * Math.sin(rad),
+                    (float) (180 - deg), 0F);
+        }
+
+        void tryCollect() {
+            for (Player player : spawnLoc.getNearbyPlayers(0.5, 1)) {
+                SpawnedSheep.remove(this);
+                sheep.remove();
+                FancySheep.create(type, player).give();
+                spawnLoc.getWorld().playSound(spawnLoc, Sound.ENTITY_ITEM_PICKUP, 1F, 1F);
+                return;
+            }
+        }
     }
 }

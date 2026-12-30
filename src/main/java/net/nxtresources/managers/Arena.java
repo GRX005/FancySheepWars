@@ -8,7 +8,6 @@ import net.nxtresources.enums.SheepType;
 import net.nxtresources.enums.TeamType;
 import net.nxtresources.managers.scoreboard.Board;
 import net.nxtresources.managers.scoreboard.BoardMgr;
-import net.nxtresources.utils.MsgCache;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -16,6 +15,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.BlockVector;
 
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static net.nxtresources.enums.TeamType.BLUE;
 import static net.nxtresources.enums.TeamType.RED;
@@ -76,26 +76,26 @@ public class Arena {
     }
 
     private void dropTask() {
-        List<SheepType> sheeps = List.of(SheepType.EXPLOSIVE, SheepType.HEALING);
-        final Random r = new Random();
         dTask = Bukkit.getScheduler().runTaskTimer(Main.getInstance(), () -> {
+            if(stat == ArenaStatus.WAITING) {
+                dTask.cancel();
+                return;
+            }
             dropTimer--;
-            if(dropTimer == 0L) {
-                var redAvailable = SheepSpawnMgr.getFreeSheepSpawns(getRedSheepSpawns());
-                var blueAvailable = SheepSpawnMgr.getFreeSheepSpawns(getBlueSheepSpawns());
-                if (!redAvailable.isEmpty() && !blueAvailable.isEmpty()) {
-                    var redLoc = redAvailable.get(r.nextInt(redAvailable.size()));
-                    var blueLoc = blueAvailable.get(r.nextInt(blueAvailable.size()));
-                    var redSheep = sheeps.get(r.nextInt(sheeps.size()));
-                    var blueSheep = sheeps.get(r.nextInt(sheeps.size()));
-                    SheepSpawnMgr.spawnSheep(redLoc, redSheep);
-                    SheepSpawnMgr.spawnSheep(blueLoc, blueSheep);
-                }
+            if(dropTimer == 0) {
+                dropSheep(getBlueSheepSpawns());
+                dropSheep(getRedSheepSpawns());
                 dropTimer = 10;
             }
-            if(stat == ArenaStatus.WAITING)
-                dTask.cancel();
+
         },0L,20L);
+    }
+
+    private void dropSheep(Collection<Location> spawns) {
+        var free = SheepSpawnMgr.getFreeSheepSpawns(spawns);
+        if (free.isEmpty()) return;
+        var r = ThreadLocalRandom.current();
+        SheepSpawnMgr.spawnSheep(free.get(r.nextInt(free.size())), SheepType.values()[r.nextInt(SheepType.values().length)]);
     }
 
     public TeamType getTeam(Player pl) {
@@ -221,10 +221,10 @@ public class Arena {
     }
 
     public void setWaitingLobby(Location loc) {
-        this.waitingLobbyLocation = LocationMgr.set(loc);
+        this.waitingLobbyLocation = LocationMgr.toString(loc);
     }
     public Location getWaitingLobby() {
-        return LocationMgr.get(waitingLobbyLocation);
+        return LocationMgr.toLoc(waitingLobbyLocation);
     }
 
     public void setWaitingPos1(Location loc) {
@@ -239,26 +239,26 @@ public class Arena {
     public void setRedSheepSpawns(Set<Location> locs) {
         REDsheepSpawns.clear();
         for (Location loc : locs)
-            REDsheepSpawns.add(LocationMgr.set(loc));
+            REDsheepSpawns.add(LocationMgr.toString(loc));
     }
 
     public void setBlueSheepSpawns(Set<Location> locs) {
         BLUEsheepSpawns.clear();
         for (Location loc : locs)
-            BLUEsheepSpawns.add(LocationMgr.set(loc));
+            BLUEsheepSpawns.add(LocationMgr.toString(loc));
     }
 
     public Set<Location> getRedSheepSpawns() {
         Set<Location> locs = new HashSet<>();
         for (String s : REDsheepSpawns)
-            locs.add(LocationMgr.get(s));
+            locs.add(LocationMgr.toLoc(s));
         return locs;
     }
 
     public Set<Location> getBlueSheepSpawns() {
         Set<Location> locs = new HashSet<>();
         for (String s : BLUEsheepSpawns)
-            locs.add(LocationMgr.get(s));
+            locs.add(LocationMgr.toLoc(s));
         return locs;
     }
 
@@ -268,26 +268,26 @@ public class Arena {
     public void setRedTeamSpawns(Set<Location> locs) {
         REDteamSpawns.clear();
         for (Location loc : locs)
-            REDteamSpawns.add(LocationMgr.set(loc));
+            REDteamSpawns.add(LocationMgr.toString(loc));
     }
 
     public void setBlueTeamSpawns(Set<Location> locs) {
         BLUEteamSpawns.clear();
         for (Location loc : locs)
-            BLUEteamSpawns.add(LocationMgr.set(loc));
+            BLUEteamSpawns.add(LocationMgr.toString(loc));
     }
 
     public Set<Location> getRedTeamSpawns() {
         Set<Location> locs = new HashSet<>();
         for (String s : REDteamSpawns)
-            locs.add(LocationMgr.get(s));
+            locs.add(LocationMgr.toLoc(s));
         return locs;
     }
 
     public Set<Location> getBlueTeamSpawns() {
         Set<Location> locs = new HashSet<>();
         for (String s : BLUEteamSpawns)
-            locs.add(LocationMgr.get(s));
+            locs.add(LocationMgr.toLoc(s));
         return locs;
     }
 }
