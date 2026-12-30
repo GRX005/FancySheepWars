@@ -1,5 +1,4 @@
-![image](<img width="2048" height="2048" alt="bg2" src="https://github.com/user-attachments/assets/3339e861-e7cc-42ac-987f-898e010ab3a3" />
-)
+![image](https://github.com/user-attachments/assets/3339e861-e7cc-42ac-987f-898e010ab3a3)
 
 # <p align="center">FancySheepWars</p>
 
