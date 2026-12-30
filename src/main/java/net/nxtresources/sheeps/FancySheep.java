@@ -52,7 +52,10 @@ public abstract class FancySheep implements IActionSheep {
     private static final double GRAVITY_LIFT = 0.5;
     private static final int GRAVITY_TRAIL_TICKS = 20;
 
+    protected boolean isGravity;
+
     public void shoot(boolean gravity) {
+        isGravity = gravity;
         var sheepSpawnLoc = owner.getLocation().add(0, 1.8, 0);
 
         double initialSpeed = gravity ? speed * 3.0 : speed;
