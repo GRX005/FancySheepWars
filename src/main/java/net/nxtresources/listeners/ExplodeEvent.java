@@ -11,35 +11,13 @@ import org.bukkit.util.Vector;
 
 public class ExplodeEvent implements Listener {
 
-//    private static final EnumSet<Material> REMOVABLE_TYPES = EnumSet.noneOf(Material.class);
-//
-//    static {
-//        // Add specific materials
-//        REMOVABLE_TYPES.add(Material.CHEST);
-//        REMOVABLE_TYPES.add(Material.CONDUIT);
-//        REMOVABLE_TYPES.add(Material.DECORATED_POT);
-//
-//        REMOVABLE_TYPES.addAll(Tag.BANNERS.getValues());
-//        REMOVABLE_TYPES.addAll(Tag.BEDS.getValues());
-//        REMOVABLE_TYPES.addAll(Tag.DOORS.getValues());
-//        REMOVABLE_TYPES.addAll(Tag.COPPER_GOLEM_STATUES.getValues());
-//        REMOVABLE_TYPES.addAll(Tag.ITEMS_HEAD_ARMOR.getValues());
-//        REMOVABLE_TYPES.addAll(Tag.ITEMS_SKULLS.getValues());
-//        REMOVABLE_TYPES.addAll(Tag.ALL_SIGNS.getValues());
-//    }
 
     @EventHandler
-    public void onEntityExplode(EntityExplodeEvent e) {
-//        e.blockList().forEach(Block::breakNaturally);
-//        e.setCancelled(true);
+    public void HandleFallingBlocks(EntityExplodeEvent e) {
         if(e.getEntityType()!= EntityType.SHEEP)
             return;
         Vector explCenter = e.getLocation().toVector();
         for (Block block : e.blockList()) {
-//            if (REMOVABLE_TYPES.contains(block.getType())) {
-//                block.setType(Material.AIR, false);
-//                continue;
-//            }
             // 1. Spawn the FallingBlock entity at the block's center
             FallingBlock fallingBlock = block.getWorld().spawn(
                     block.getLocation().add(0.5, 0, 0.5), // Location
@@ -62,7 +40,7 @@ public class ExplodeEvent implements Listener {
             // 3. Set the original block to AIR immediately so it looks like it "detached", physics is disabled, issues with wata and double chests
             block.setType(Material.AIR, false);
 
-            // Optional: Prevent the block from dropping an item when it breaks
+            //Prevent the block from dropping an item when it breaks
             fallingBlock.setDropItem(false);
             fallingBlock.setCancelDrop(true);
         }
