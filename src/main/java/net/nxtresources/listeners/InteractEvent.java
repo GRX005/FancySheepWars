@@ -227,18 +227,6 @@ public class InteractEvent implements Listener {
                     event.setCancelled(true);
                 }
             }
-            case REDSTONE -> {
-                if (Utils.clickTick(player)) {
-                    event.setCancelled(true);
-                    return;
-                }
-                if ("Back".equals(pdc)) {
-                    if (event.getHand() != EquipmentSlot.HAND) return;
-                    var session = SetupMgr.sessions.get(player.getUniqueId());
-                    Main.getSetupMgr().giveForPrevious(player, session);
-                    event.setCancelled(true);
-                }
-            }
 //TODO Make based on team arena : K
             case RED_CONCRETE -> {
                 if (Utils.clickTick(player)) {

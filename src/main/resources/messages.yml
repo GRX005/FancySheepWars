@@ -52,7 +52,6 @@ Arena:
   ItAlreadyExists: '%prefix% &cAn arena with this name already exists!'
   PlayersInside: '%prefix% &cYou cant delete this arena while players are inside.'
   NoCreatedArena: '%prefix% &cNo arenas yet.'
-  ActionBarHelp: "&eRight Click: &aGravity Shoot &7| &eLeft Click: &cNo Gravity Shoot"
 
   #ARENA STATUS
   WAITING: '&eWaiting...'
